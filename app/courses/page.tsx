@@ -1,4 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Courses Coming Soon | AKM Biology",
+  description:
+    "Comprehensive biology courses for +2 Science and Medical Entrance preparation coming soon. Stay tuned for CEE-UG, MBBS entrance preparation courses from AKM Sir.",
+  openGraph: {
+    title: "Courses Coming Soon | AKM Biology",
+    description:
+      "Comprehensive biology courses for +2 Science and Medical Entrance preparation coming soon.",
+  },
+};
 
 export default function CoursesPage() {
   return (
