@@ -68,7 +68,7 @@ export default function Contact() {
               <h4 className="text-lg font-bold text-gray-900 mb-4">Follow Us</h4>
               <div className="flex gap-4">
                 <Link
-                  href="https://facebook.com/akmbiologyofficial"
+                  href="https://www.facebook.com/mahasetharun"
                   target="_blank"
                   className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 transition-colors shadow-sm"
                 >
@@ -77,7 +77,7 @@ export default function Contact() {
                   </svg>
                 </Link>
                 <Link
-                  href="https://youtube.com/@akmbiologyofficial"
+                  href="https://www.youtube.com/@Arunkumarmahaseth"
                   target="_blank"
                   className="w-12 h-12 bg-white rounded-xl flex items-center justify-center text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 transition-colors shadow-sm"
                 >
