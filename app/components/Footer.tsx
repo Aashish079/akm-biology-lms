@@ -83,7 +83,7 @@ export default function Footer() {
             </div>
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
-                href="/enroll"
+                href="https://us06web.zoom.us/meeting/register/Fngg9PIwR8yzbNKe7OMpEQ"
                 className="inline-flex items-center justify-center rounded-full bg-white px-8 py-4 text-lg font-semibold text-emerald-600 shadow-lg hover:bg-gray-100 transition-colors"
               >
                 Enroll Now

@@ -30,9 +30,26 @@ export default function Hero() {
               Comprehensive biology courses designed for +2 Science and Medical Entrance preparation.
             </p>
 
+            {/* Mobile Hero Image - Shows only on mobile */}
+            <div className="lg:hidden mb-8">
+              <div className="relative w-full max-w-sm mx-auto">
+                <div className="absolute -top-3 -right-3 w-full h-full bg-emerald-600 rounded-3xl" />
+                <div className="relative bg-white rounded-3xl p-3 shadow-2xl">
+                  <Image
+                    src="/Heroimage.png"
+                    alt="AKM Sir - Biology Expert"
+                    width={400}
+                    height={480}
+                    className="w-full h-auto rounded-2xl object-cover"
+                    priority
+                  />
+                </div>
+              </div>
+            </div>
+
             <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">
               <Link
-                href="/enroll"
+                href="https://us06web.zoom.us/meeting/register/Fngg9PIwR8yzbNKe7OMpEQ"
                 className="inline-flex items-center justify-center rounded-full bg-emerald-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-700 hover:shadow-emerald-600/40 transition-all"
               >
                 Start Learning
@@ -51,22 +68,22 @@ export default function Hero() {
             {/* Stats */}
             <div className="grid grid-cols-3 gap-6 max-w-md mx-auto lg:mx-0">
               <div className="text-center lg:text-left">
-                <div className="text-3xl sm:text-4xl font-bold text-emerald-600">10K+</div>
+                <div className="text-3xl sm:text-4xl font-bold text-emerald-600">100K+</div>
                 <div className="text-sm text-gray-600">Students Taught</div>
               </div>
               <div className="text-center lg:text-left">
-                <div className="text-3xl sm:text-4xl font-bold text-emerald-600">15+</div>
+                <div className="text-3xl sm:text-4xl font-bold text-emerald-600">17+</div>
                 <div className="text-sm text-gray-600">Years Experience</div>
               </div>
               <div className="text-center lg:text-left">
-                <div className="text-3xl sm:text-4xl font-bold text-emerald-600">95%</div>
-                <div className="text-sm text-gray-600">Success Rate</div>
+                <div className="text-3xl sm:text-4xl font-bold text-emerald-600">Top</div>
+                <div className="text-sm text-gray-600">Rankers Mentor</div>
               </div>
             </div>
           </div>
 
-          {/* Right Content - Hero Image */}
-          <div className="relative">
+          {/* Right Content - Hero Image (Desktop only) */}
+          <div className="relative hidden lg:block">
             <div className="relative z-10">
               {/* Main Image Container */}
               <div className="relative w-full max-w-lg mx-auto">
@@ -81,7 +98,6 @@ export default function Hero() {
                     width={500}
                     height={600}
                     className="w-full h-auto rounded-2xl object-cover"
-                    priority
                   />
                 </div>
               </div>

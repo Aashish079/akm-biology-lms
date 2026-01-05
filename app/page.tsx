@@ -1,4 +1,4 @@
-import { Navbar, Hero, About, Features, Testimonials, Footer } from "./components";
+import { Navbar, Hero, About, Features, Publication, Testimonials, Contact, Footer } from "./components";
 
 export default function Home() {
   return (
@@ -8,7 +8,9 @@ export default function Home() {
         <Hero />
         <About />
         <Features />
+        <Publication />
         <Testimonials />
+        <Contact />
       </main>
       <Footer />
     </>
