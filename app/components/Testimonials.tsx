@@ -260,7 +260,7 @@ export default function Testimonials() {
 
               {/* Video Title */}
               <div className="absolute bottom-4 left-4 z-10">
-                <span className="text-white px-1 py-1.5 rounded-lg text-xl font-medium backdrop-blur-sm">
+                <span className="text-white px-1 py-1.5 rounded-lg text-xl font-medium">
                   {videoTestimonials[activeVideoIndex].name}
                 </span>
               </div>
