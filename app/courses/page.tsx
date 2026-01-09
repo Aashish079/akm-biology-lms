@@ -96,6 +96,73 @@ export default function CoursesPage() {
             </Link>
           </div>
         </div>
+
+        {/* Free Content Section */}
+        <div className="relative z-10 w-full max-w-6xl mx-auto mt-20 pb-20">
+          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 text-center mb-4">
+            Get Benefits from the <span className="text-emerald-600">Free Content</span>
+          </h2>
+          <p className="text-gray-600 text-center mb-10 max-w-2xl mx-auto">
+            Start learning biology with our free YouTube videos while you wait for the full courses!
+          </p>
+
+          {/* Video Grid */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            {[
+              { id: "D83HEQFHBw4", title: "CEE 2081 MEMORY BASED QUESTIONS; Part :28 (UNIT: ECOLOGY AND ENVIRONMENT)" },
+              { id: "2kwlURB-XIo", title: "CEE 2081 MEMORY BASED QUESTIONS; Part :27 (UNIT: ECOLOGY AND ENVIRONMENT)" },
+              { id: "Q87MOdcyfu8", title: "CEE 2081 MEMORY BASED QUESTIONS; Part :26 (UNIT: ECOLOGY AND ENVIRONMENT)" },
+              { id: "0_inR5gdP6Y", title: "CEE 2081 MEMORY BASED QUESTIONS; Part :25 (UNIT: BASIC COMPONENT OF LIFE AND BIODIVERSITY)" },
+              { id: "SZtVzC-ZICo", title: "CEE 2081 MEMORY BASED QUESTIONS; Part :24 (UNIT: BASIC COMPONENT OF LIFE AND BIODIVERSITY)" },
+              { id: "igIArHafjQc", title: "CEE 2081 MEMORY BASED QUESTIONS; Part :23 (UNIT: BASIC COMPONENT OF LIFE AND BIODIVERSITY)" },
+              { id: "BnFjmvccVB0", title: "CEE 2081 MEMORY BASED QUESTIONS; Part :22 (UNIT: PLANT PHYSIOLOGY AND ANATOMY)" },
+              { id: "LMaNkJBzMZ8", title: "CEE 2081 MEMORY BASED QUESTIONS; Part :21 (UNIT: PLANT PHYSIOLOGY AND ANATOMY)" },
+            ].map((video) => (
+              <Link
+                key={video.id}
+                href={`https://www.youtube.com/watch?v=${video.id}&list=PL7NEb9-zeMtTiBqy8GFjBy-r9UDMNqqkw`}
+                target="_blank"
+                className="group bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg hover:border-emerald-200 transition-all"
+              >
+                <div className="relative aspect-video">
+                  <img
+                    src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
+                    alt={video.title}
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Play button overlay */}
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="w-14 h-14 bg-red-600 rounded-full flex items-center justify-center">
+                      <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-4">
+                  <h3 className="font-semibold text-gray-900 group-hover:text-emerald-600 transition-colors line-clamp-2">
+                    {video.title}
+                  </h3>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          {/* Access Playlist Button */}
+          <div className="text-center">
+            <p className="text-gray-600 mb-4">Access the whole playlist:</p>
+            <Link
+              href="https://www.youtube.com/playlist?list=PL7NEb9-zeMtTiBqy8GFjBy-r9UDMNqqkw"
+              target="_blank"
+              className="inline-flex items-center justify-center gap-3 rounded-full bg-red-600 px-8 py-4 text-lg font-semibold text-white shadow-lg shadow-red-600/30 hover:bg-red-700 hover:shadow-red-600/40 transition-all"
+            >
+              <svg className="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />
+              </svg>
+              Watch Full Playlist on YouTube
+            </Link>
+          </div>
+        </div>
       </div>
     </div>
   );
