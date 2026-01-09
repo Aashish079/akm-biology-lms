@@ -5,34 +5,41 @@ import { useState, useRef, useEffect } from "react";
 const videoTestimonials = [
   {
     id: 1,
-    name: "Student Video 1",
+    name: "Topper's Confession",
     videoSrc: "/videos/video1.mp4",
     thumbnail: "/videos/thumb1.jpg",
   },
   {
     id: 2,
-    name: "Student Video 2",
+    name: "1st Topper, MBBS 2025",
+    videoSrc: "/videos/video6.mp4",
+    thumbnail: "/videos/thumb4.jpg",
+  },
+  {
+    id: 3,
+    name: "4th Topper, MBBS 2025 : Views on Personal Lectures",
+    videoSrc: "/videos/video5.mp4",
+    thumbnail: "/videos/thumb5.jpg",
+  },
+  {
+    id: 4,
+    name: "2nd Topper, MBBS 2025",
     videoSrc: "/videos/video2.mp4",
     thumbnail: "/videos/thumb2.jpg",
   },
   {
-    id: 3,
-    name: "Student Video 3",
+    id: 5,
+    name: "3rd Topper, MBBS 2025",
     videoSrc: "/videos/video3.mp4",
     thumbnail: "/videos/thumb3.jpg",
   },
   {
-    id: 4,
-    name: "Student Video 4",
+    id: 6,
+    name: "1st Topper, MBBS 2025",
     videoSrc: "/videos/video4.mp4",
     thumbnail: "/videos/thumb4.jpg",
   },
-  {
-    id: 5,
-    name: "Student Video 5",
-    videoSrc: "/videos/video5.mp4",
-    thumbnail: "/videos/thumb5.jpg",
-  },
+  
 ];
 
 const testimonials = [
@@ -250,6 +257,13 @@ export default function Testimonials() {
                 <source src={videoTestimonials[activeVideoIndex].videoSrc} type="video/mp4" />
                 Your browser does not support the video tag.
               </video>
+
+              {/* Video Title */}
+              <div className="absolute bottom-4 left-4 z-10">
+                <span className="text-white px-1 py-1.5 rounded-lg text-xl font-medium backdrop-blur-sm">
+                  {videoTestimonials[activeVideoIndex].name}
+                </span>
+              </div>
               
               {/* Play/Pause Overlay Button */}
               <button

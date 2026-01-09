@@ -1,6 +1,15 @@
+"use client";
+
 import Link from "next/link";
 
 export default function Contact() {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const message = `Name: ${formData.get('name')}%0APhone: ${formData.get('phone')}%0AEmail: ${formData.get('email')}%0ASubject: ${formData.get('subject')}%0AMessage: ${formData.get('message')}`;
+    window.open(`https://wa.me/9779702453639?text=${message}`, '_blank');
+  };
+
   return (
     <section id="contact" className="py-20 lg:py-32 bg-gray-50">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -29,7 +38,7 @@ export default function Contact() {
               </div>
               <div>
                 <h4 className="text-lg font-bold text-gray-900 mb-1">Phone</h4>
-                <p className="text-gray-600">+977-XXXXXXXXXX</p>
+                <p className="text-gray-600">+977-9702453639</p>
                 <p className="text-sm text-gray-500">Mon-Sat, 9AM-6PM</p>
               </div>
             </div>
@@ -43,7 +52,7 @@ export default function Contact() {
               </div>
               <div>
                 <h4 className="text-lg font-bold text-gray-900 mb-1">Email</h4>
-                <p className="text-gray-600">info@akmbiology.com</p>
+                <p className="text-gray-600">iamarunmahaseth@gmail.com</p>
                 <p className="text-sm text-gray-500">We reply within 24 hours</p>
               </div>
             </div>
@@ -101,7 +110,7 @@ export default function Contact() {
           {/* Contact Form */}
           <div className="bg-white rounded-3xl p-8 shadow-lg">
             <h3 className="text-2xl font-bold text-gray-900 mb-6">Send us a Message</h3>
-            <form className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
@@ -111,7 +120,7 @@ export default function Contact() {
                     type="text"
                     id="name"
                     name="name"
-                    className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors text-gray-900"
                     placeholder="Your name"
                   />
                 </div>
@@ -123,7 +132,7 @@ export default function Contact() {
                     type="tel"
                     id="phone"
                     name="phone"
-                    className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors text-gray-900"
                     placeholder="Your phone"
                   />
                 </div>
@@ -136,7 +145,7 @@ export default function Contact() {
                   type="email"
                   id="email"
                   name="email"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors text-gray-900"
                   placeholder="your@email.com"
                 />
               </div>
@@ -147,7 +156,7 @@ export default function Contact() {
                 <select
                   id="subject"
                   name="subject"
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors text-gray-900"
                 >
                   <option value="">Select a subject</option>
                   <option value="enrollment">Course Enrollment</option>
@@ -164,7 +173,7 @@ export default function Contact() {
                   id="message"
                   name="message"
                   rows={4}
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors resize-none"
+                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-colors resize-none text-gray-900"
                   placeholder="Your message..."
                 />
               </div>
