@@ -32,6 +32,7 @@ export const metadata: Metadata = {
   keywords: [
     // Primary target keywords
     "CEE Biology",
+    "CEE Bio",
     "MBBS Biology",
     "MBBS Entrance",
     "Arun Kumar Mahaseth",
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
     "AKM Biology",
     "AKM Sir",
     "CEE-UG Biology",
-    "CEE-UG preparation",
+    "CEE preparation",
     "medical entrance preparation Nepal",
     "MBBS entrance Nepal",
     "best biology teacher Nepal",
@@ -111,7 +112,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: "google0cbb90bb754d0204",
+    google: "_ybyoL_h7tdwTg8qy6WX2lgf19he6mkAeEaPv0negHs",
     // yandex: "your-yandex-verification-code",
     // yahoo: "your-yahoo-verification-code",
   },
