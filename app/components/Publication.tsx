@@ -1,6 +1,11 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 
 export default function Publication() {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
   return (
     <section className="py-20 lg:py-32 bg-gradient-to-br from-amber-50 via-white to-orange-50 overflow-hidden">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -86,16 +91,25 @@ export default function Publication() {
               
               {/* Main image */}
               <div className="relative overflow-hidden rounded-3xl shadow-2xl">
+                {/* Skeleton loader */}
+                {!imageLoaded && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-amber-100 via-amber-50 to-amber-100 animate-pulse" />
+                )}
                 <Image
                   src="/Student'sObjectiveBiology.png"
                   alt="Student's Objective Biology - Volume I Zoology & Volume II Botany by Arun Kumar Mahaseth"
                   width={700}
                   height={500}
-                  className="w-full h-auto object-cover"
+                  className={`w-full h-auto object-cover transition-all duration-700 ease-out ${
+                    imageLoaded ? "opacity-100 scale-100" : "opacity-0 scale-105"
+                  }`}
+                  onLoad={() => setImageLoaded(true)}
                 />
                 
                 {/* Badge overlay */}
-                <div className="absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg">
+                <div className={`absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg transition-all duration-500 ${
+                  imageLoaded ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
+                }`}>
                   Revised 2nd Edition
                 </div>
               </div>

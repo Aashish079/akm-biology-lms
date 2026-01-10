@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 
 const highlights = [
   {
@@ -31,6 +34,8 @@ const highlights = [
 ];
 
 export default function About() {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
   return (
     <section id="about" className="py-20 lg:py-32 bg-white scroll-mt-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -44,12 +49,19 @@ export default function About() {
               
               {/* Main image */}
               <div className="relative overflow-hidden rounded-3xl">
+                {/* Skeleton loader */}
+                {!imageLoaded && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 animate-pulse" />
+                )}
                 <Image
                   src="/Heroimage2.png"
                   alt="AKM Sir Teaching"
                   width={600}
                   height={500}
-                  className="w-full h-auto object-cover"
+                  className={`w-full h-auto object-cover transition-all duration-700 ease-out ${
+                    imageLoaded ? "opacity-100 scale-100" : "opacity-0 scale-105"
+                  }`}
+                  onLoad={() => setImageLoaded(true)}
                 />
               </div>
               

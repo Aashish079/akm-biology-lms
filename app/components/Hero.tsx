@@ -1,7 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 
 export default function Hero() {
+  const [mobileImageLoaded, setMobileImageLoaded] = useState(false);
+  const [desktopImageLoaded, setDesktopImageLoaded] = useState(false);
+
   return (
     <section className="relative min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 overflow-hidden">
       {/* Background decorative elements */}
@@ -34,14 +40,21 @@ export default function Hero() {
             <div className="lg:hidden mb-8">
               <div className="relative w-full max-w-sm mx-auto">
                 <div className="absolute -top-3 -right-3 w-full h-full bg-emerald-600 rounded-3xl" />
-                <div className="relative bg-white rounded-3xl p-3 shadow-2xl">
+                <div className="relative bg-white rounded-3xl p-3 shadow-2xl overflow-hidden">
+                  {/* Skeleton loader */}
+                  {!mobileImageLoaded && (
+                    <div className="absolute inset-3 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 rounded-2xl animate-pulse" />
+                  )}
                   <Image
                     src="/Heroimage.png"
                     alt="AKM Sir - Biology Expert"
                     width={400}
                     height={480}
-                    className="w-full h-auto rounded-2xl object-cover"
+                    className={`w-full h-auto rounded-2xl object-cover transition-all duration-700 ease-out ${
+                      mobileImageLoaded ? "opacity-100 scale-100" : "opacity-0 scale-105"
+                    }`}
                     priority
+                    onLoad={() => setMobileImageLoaded(true)}
                   />
                 </div>
               </div>
@@ -91,13 +104,21 @@ export default function Hero() {
                 <div className="absolute -top-4 -right-4 w-full h-full bg-emerald-600 rounded-3xl" />
                 
                 {/* Image */}
-                <div className="relative bg-white rounded-3xl p-4 shadow-2xl">
+                <div className="relative bg-white rounded-3xl p-4 shadow-2xl overflow-hidden">
+                  {/* Skeleton loader */}
+                  {!desktopImageLoaded && (
+                    <div className="absolute inset-4 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 rounded-2xl animate-pulse" />
+                  )}
                   <Image
                     src="/Heroimage.png"
                     alt="AKM Sir - Biology Expert"
                     width={500}
                     height={600}
-                    className="w-full h-auto rounded-2xl object-cover"
+                    className={`w-full h-auto rounded-2xl object-cover transition-all duration-700 ease-out ${
+                      desktopImageLoaded ? "opacity-100 scale-100" : "opacity-0 scale-105"
+                    }`}
+                    priority
+                    onLoad={() => setDesktopImageLoaded(true)}
                   />
                 </div>
               </div>

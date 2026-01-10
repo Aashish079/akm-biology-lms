@@ -24,6 +24,27 @@
   }
 }
 
+/* Image loading animation */
+@keyframes image-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
@@ -53,4 +74,28 @@ html {
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+/* Smooth image loading */
+.image-loading {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.image-loaded {
+  animation: image-fade-in 0.5s ease-out forwards;
+}
+
+/* Next.js Image smooth loading */
+img[data-nimg] {
+  transition: opacity 0.4s ease-in-out, transform 0.4s ease-out;
+}
+
+img[data-nimg][loading] {
+  opacity: 0;
+}
+
+img[data-nimg]:not([loading]) {
+  opacity: 1;
 }
