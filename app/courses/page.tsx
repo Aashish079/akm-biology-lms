@@ -2,13 +2,32 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Courses Coming Soon | AKM Biology",
+  title: "CEE Biology Courses | MBBS Entrance Preparation Nepal",
   description:
-    "Comprehensive biology courses for +2 Science and Medical Entrance preparation coming soon. Stay tuned for CEE-UG, MBBS entrance preparation courses from AKM Sir.",
+    "Best CEE Biology courses and MBBS entrance preparation in Nepal by Arun Kumar Mahaseth. Comprehensive biology courses for CEE-UG, +2 Science. Join Nepal's top CEE students. Coming soon!",
+  keywords: [
+    "CEE Biology course",
+    "MBBS entrance course Nepal",
+    "CEE-UG preparation",
+    "biology courses Nepal",
+    "medical entrance coaching",
+    "AKM Biology courses",
+    "best CEE preparation Nepal",
+  ],
   openGraph: {
-    title: "Courses Coming Soon | AKM Biology",
+    title: "CEE Biology Courses | MBBS Entrance Preparation | AKM Biology",
     description:
-      "Comprehensive biology courses for +2 Science and Medical Entrance preparation coming soon.",
+      "Best CEE Biology courses in Nepal by Arun Kumar Mahaseth. Comprehensive MBBS entrance preparation for top CEE students.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CEE Biology Courses | MBBS Entrance | AKM Biology",
+    description:
+      "Best CEE Biology courses in Nepal by Arun Kumar Mahaseth. Join Nepal's top CEE students.",
+  },
+  alternates: {
+    canonical: "/courses",
   },
 };
 
