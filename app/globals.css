@@ -87,15 +87,5 @@ html {
   animation: image-fade-in 0.5s ease-out forwards;
 }
 
-/* Next.js Image smooth loading */
-img[data-nimg] {
-  transition: opacity 0.4s ease-in-out, transform 0.4s ease-out;
-}
-
-img[data-nimg][loading] {
-  opacity: 0;
-}
-
-img[data-nimg]:not([loading]) {
-  opacity: 1;
-}
+/* Next.js Image smooth loading - removed conflicting CSS */
+/* Image transitions are now handled inline via React state */

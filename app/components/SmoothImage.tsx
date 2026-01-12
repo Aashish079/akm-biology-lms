@@ -1,7 +1,7 @@
 "use client";
 
 import Image, { ImageProps } from "next/image";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface SmoothImageProps extends Omit<ImageProps, "onLoad"> {
   wrapperClassName?: string;
@@ -14,6 +14,14 @@ export default function SmoothImage({
   ...props
 }: SmoothImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // Check if image is already cached/loaded on mount
+  useEffect(() => {
+    if (imgRef.current?.complete) {
+      setIsLoaded(true);
+    }
+  }, []);
 
   return (
     <div className={`relative overflow-hidden ${wrapperClassName}`}>
@@ -23,6 +31,7 @@ export default function SmoothImage({
       )}
       
       <Image
+        ref={imgRef}
         {...props}
         alt={alt}
         className={`${className} transition-all duration-500 ease-out ${

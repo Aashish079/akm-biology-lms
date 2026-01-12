@@ -1,10 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function Publication() {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // Check if image is already cached/loaded on mount
+  useEffect(() => {
+    if (imgRef.current?.complete) {
+      setImageLoaded(true);
+    }
+  }, []);
 
   return (
     <section className="py-20 lg:py-32 bg-gradient-to-br from-amber-50 via-white to-orange-50 overflow-hidden">
@@ -96,6 +104,7 @@ export default function Publication() {
                   <div className="absolute inset-0 bg-gradient-to-r from-amber-100 via-amber-50 to-amber-100 animate-pulse" />
                 )}
                 <Image
+                  ref={imgRef}
                   src="/Student'sObjectiveBiology.png"
                   alt="Student's Objective Biology - Volume I Zoology & Volume II Botany by Arun Kumar Mahaseth"
                   width={700}

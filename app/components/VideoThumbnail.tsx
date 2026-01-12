@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 interface VideoThumbnailProps {
   videoId: string;
@@ -9,6 +9,14 @@ interface VideoThumbnailProps {
 
 export default function VideoThumbnail({ videoId, title }: VideoThumbnailProps) {
   const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // Check if image is already cached/loaded on mount
+  useEffect(() => {
+    if (imgRef.current?.complete) {
+      setIsLoaded(true);
+    }
+  }, []);
 
   return (
     <div className="relative aspect-video overflow-hidden bg-gray-100">
@@ -23,6 +31,7 @@ export default function VideoThumbnail({ videoId, title }: VideoThumbnailProps) 
       
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
+        ref={imgRef}
         src={`https://img.youtube.com/vi/${videoId}/hqdefault.jpg`}
         alt={title}
         className={`w-full h-full object-cover transition-all duration-500 ease-out ${

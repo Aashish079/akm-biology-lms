@@ -2,11 +2,23 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 export default function Hero() {
   const [mobileImageLoaded, setMobileImageLoaded] = useState(false);
   const [desktopImageLoaded, setDesktopImageLoaded] = useState(false);
+  const mobileImgRef = useRef<HTMLImageElement>(null);
+  const desktopImgRef = useRef<HTMLImageElement>(null);
+
+  // Check if images are already cached/loaded on mount
+  useEffect(() => {
+    if (mobileImgRef.current?.complete) {
+      setMobileImageLoaded(true);
+    }
+    if (desktopImgRef.current?.complete) {
+      setDesktopImageLoaded(true);
+    }
+  }, []);
 
   return (
     <section className="relative min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 overflow-hidden">
@@ -46,6 +58,7 @@ export default function Hero() {
                     <div className="absolute inset-3 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 rounded-2xl animate-pulse" />
                   )}
                   <Image
+                    ref={mobileImgRef}
                     src="/Heroimage.png"
                     alt="AKM Sir - Biology Expert"
                     width={400}
@@ -110,6 +123,7 @@ export default function Hero() {
                     <div className="absolute inset-4 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 rounded-2xl animate-pulse" />
                   )}
                   <Image
+                    ref={desktopImgRef}
                     src="/Heroimage.png"
                     alt="AKM Sir - Biology Expert"
                     width={500}

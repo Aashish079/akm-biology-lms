@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const highlights = [
   {
@@ -35,6 +35,14 @@ const highlights = [
 
 export default function About() {
   const [imageLoaded, setImageLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
+
+  // Check if image is already cached/loaded on mount
+  useEffect(() => {
+    if (imgRef.current?.complete) {
+      setImageLoaded(true);
+    }
+  }, []);
 
   return (
     <section id="about" className="py-20 lg:py-32 bg-white scroll-mt-16">
@@ -54,6 +62,7 @@ export default function About() {
                   <div className="absolute inset-0 bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200 animate-pulse" />
                 )}
                 <Image
+                  ref={imgRef}
                   src="/Heroimage2.png"
                   alt="AKM Sir Teaching"
                   width={600}
