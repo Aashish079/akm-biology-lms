@@ -42,10 +42,10 @@ export default function Navbar() {
           {/* CTA Button */}
           <div className="hidden md:block">
             <Link
-              href="https://us06web.zoom.us/meeting/register/Fngg9PIwR8yzbNKe7OMpEQ"
+              href="/payments"
               className="inline-flex items-center justify-center rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors"
             >
-              Enroll Now
+              Enroll in Live Classes
             </Link>
           </div>
 
@@ -83,7 +83,7 @@ export default function Navbar() {
                 </Link>
               ))}
               <Link
-                href="https://us06web.zoom.us/meeting/register/Fngg9PIwR8yzbNKe7OMpEQ"
+                href="/payments"
                 className="inline-flex items-center justify-center rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 transition-colors mt-2"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
