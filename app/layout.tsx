@@ -118,11 +118,11 @@ export const metadata: Metadata = {
   },
   category: "education",
   icons: {
-    icon: "/favicon.png",
-    shortcut: "/favicon.png",
-    apple: "/favicon.png",
+    icon: '/favicon.ico', // or '/favicon-32x32.png'
+    shortcut: '/favicon-16x16.png',
+    apple: '/apple-touch-icon.png',
   },
-  manifest: "/manifest.json",
+  manifest: '/site.webmanifest',
 };
 
 // JSON-LD Structured Data - Comprehensive SEO Schema
