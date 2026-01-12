@@ -9,45 +9,45 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: siteUrl,
       lastModified: currentDate,
-      changeFrequency: "daily",
+      changeFrequency: "monthly",
       priority: 1.0,
     },
     {
       url: `${siteUrl}/courses`,
       lastModified: currentDate,
-      changeFrequency: "weekly",
+      changeFrequency: "monthly",
       priority: 0.9,
     },
     // Section-based URLs for better indexing
     {
       url: `${siteUrl}/#about`,
       lastModified: currentDate,
-      changeFrequency: "monthly",
+      changeFrequency: "yearly",
       priority: 0.8,
     },
     {
       url: `${siteUrl}/#features`,
       lastModified: currentDate,
-      changeFrequency: "monthly",
+      changeFrequency: "yearly",
       priority: 0.8,
     },
     {
       url: `${siteUrl}/#publication`,
       lastModified: currentDate,
-      changeFrequency: "monthly",
+      changeFrequency: "yearly",
       priority: 0.7,
     },
     {
       url: `${siteUrl}/#testimonials`,
       lastModified: currentDate,
-      changeFrequency: "weekly",
+      changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${siteUrl}/#contact`,
       lastModified: currentDate,
-      changeFrequency: "monthly",
-      priority: 0.8,
+      changeFrequency: "yearly",
+      priority: 1.0,
     },
   ];
 }
