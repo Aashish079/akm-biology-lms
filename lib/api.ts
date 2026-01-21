@@ -117,6 +117,18 @@ export interface LessonResponse {
   data: Lesson;
 }
 
+export interface EnrollmentUser {
+  id: string;
+  email: string;
+  full_name: string;
+}
+
+export interface EnrollmentCourse {
+  id: string;
+  title: string;
+  price: number;
+}
+
 export interface Enrollment {
   id: string;
   user_id: string;
@@ -125,13 +137,14 @@ export interface Enrollment {
   payment_proof_file: string | null;
   remarks: string | null;
   created_at: string;
+  user: EnrollmentUser | null;
+  course: EnrollmentCourse | null;
 }
 
 export interface EnrollmentListResponse {
   message: string;
   data: {
-    courses: Course[];
-    data: Enrollment[];
+    enrollments: Enrollment[];
     pagination: Pagination;
   };
 }

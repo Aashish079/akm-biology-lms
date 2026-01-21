@@ -180,14 +180,35 @@ export default function EnrollPage() {
 
                   {/* Payment Details */}
                   <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 bg-white rounded-xl border border-gray-200">
-                      <h3 className="font-medium text-gray-900 mb-2">eSewa</h3>
-                      <p className="text-sm text-gray-600">Phone: 9702453639</p>
+                    {/* eSewa QR */}
+                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-emerald-100">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
+                        Pay via eSewa
+                      </h3>
+                      <div className="relative aspect-square w-full max-w-[280px] mx-auto bg-white rounded-lg shadow-sm overflow-hidden">
+                        <Image
+                          src="/EsewaQR.jpg"
+                          alt="eSewa QR Code for Payment"
+                          fill
+                          className="object-contain p-2"
+                          priority
+                        />
+                      </div>
                     </div>
-                    <div className="p-4 bg-white rounded-xl border border-gray-200">
-                      <h3 className="font-medium text-gray-900 mb-2">Bank Transfer</h3>
-                      <p className="text-sm text-gray-600">Account: 1234567890</p>
-                      <p className="text-sm text-gray-600">Name: AKM Biology</p>
+                    {/* Bank Transfer QR */}
+                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
+                      <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
+                        Pay via Bank Transfer
+                      </h3>
+                      <div className="relative aspect-square w-full max-w-[280px] mx-auto bg-white rounded-lg shadow-sm overflow-hidden">
+                        <Image
+                          src="/BankTransferQR.jpg"
+                          alt="Bank Transfer QR Code for Payment"
+                          fill
+                          className="object-contain p-2"
+                          priority
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -204,7 +225,7 @@ export default function EnrollPage() {
                     <label className="block text-sm font-medium text-gray-900 mb-2">
                       Upload Payment Proof
                     </label>
-                    <div className="border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center hover:border-emerald-500 transition-colors">
+                    <div className="relative border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center hover:border-emerald-500 transition-colors">
                       {previewUrl ? (
                         <div className="space-y-4">
                           <div className="relative w-full max-w-sm mx-auto">
@@ -228,7 +249,7 @@ export default function EnrollPage() {
                           </button>
                         </div>
                       ) : (
-                        <div>
+                        <>
                           <svg className="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                           </svg>
@@ -240,7 +261,7 @@ export default function EnrollPage() {
                             onChange={handleFileChange}
                             className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                           />
-                        </div>
+                        </>
                       )}
                     </div>
                   </div>

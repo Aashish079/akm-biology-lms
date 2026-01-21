@@ -32,14 +32,14 @@ export default function DashboardPage() {
       ]);
 
       const courses = coursesRes.data;
-      const enrollments = enrollmentsRes.data.courses;
+      const enrollments: Enrollment[] = enrollmentsRes.data.enrollments || [];
 
       // Map enrolled courses
       const enrolled: EnrolledCourse[] = [];
       const available: Course[] = [];
 
       courses.forEach((course) => {
-        const enrollment = enrollments.find((e) => e.course_id === course.id);
+        const enrollment = enrollments.find((e: Enrollment) => e.course_id === course.id);
         if (enrollment) {
           enrolled.push({ ...course, enrollment });
         } else {
