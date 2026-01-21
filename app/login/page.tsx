@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { login } from "@/lib/api";
+import { setAuthData } from "@/lib/auth";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,48 +14,19 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Generate a unique device ID
-  const getDeviceId = () => {
-    let deviceId = localStorage.getItem("device_id");
-    if (!deviceId) {
-      deviceId = crypto.randomUUID();
-      localStorage.setItem("device_id", deviceId);
-    }
-    return deviceId;
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
     try {
-      const formData = new FormData();
-      formData.append("email", email);
-      formData.append("password", password);
+      const { access_token, user } = await login(email, password);
 
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/api/v1/auth/login`,
-        {
-          method: "POST",
-          headers: {
-            "X-Device-Id": getDeviceId(),
-          },
-          body: formData,
-        }
-      );
+      // Store auth data
+      setAuthData(access_token, user);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.detail || "Login failed");
-      }
-
-      // Store the token
-      localStorage.setItem("access_token", data.access_token);
-      
-      // Redirect to courses page
-      router.push("/courses");
+      // Redirect to dashboard
+      router.push("/dashboard");
     } catch (err) {
       setError(err instanceof Error ? err.message : "An error occurred");
     } finally {
@@ -221,10 +194,10 @@ export default function LoginPage() {
 
           {/* Register Link */}
           <Link
-            href="/payments"
+            href="/register"
             className="block w-full text-center py-3 px-4 rounded-xl border-2 border-gray-300 text-gray-700 font-semibold hover:border-emerald-600 hover:text-emerald-600 transition-all"
           >
-            Register for Courses
+            Create an Account
           </Link>
         </div>
 
