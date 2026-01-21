@@ -130,6 +130,7 @@ export interface Enrollment {
 export interface EnrollmentListResponse {
   message: string;
   data: {
+    courses: Course[];
     data: Enrollment[];
     pagination: Pagination;
   };

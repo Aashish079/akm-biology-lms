@@ -32,7 +32,7 @@ export default function DashboardPage() {
       ]);
 
       const courses = coursesRes.data;
-      const enrollments = enrollmentsRes.data.data;
+      const enrollments = enrollmentsRes.data.courses;
 
       // Map enrolled courses
       const enrolled: EnrolledCourse[] = [];
@@ -204,9 +204,19 @@ export default function DashboardPage() {
               </section>
 
               {/* Available Courses Section */}
-              {availableCourses.length > 0 && (
-                <section>
-                  <h2 className="text-2xl font-bold text-gray-900 mb-6">Available Courses</h2>
+              <section>
+                <h2 className="text-2xl font-bold text-gray-900 mb-6">Available Courses</h2>
+                {availableCourses.length === 0 ? (
+                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
+                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">All caught up!</h3>
+                    <p className="text-gray-600">You&apos;ve enrolled in all available courses. Check back later for new courses.</p>
+                  </div>
+                ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {availableCourses.map((course) => (
                       <div
@@ -242,8 +252,8 @@ export default function DashboardPage() {
                       </div>
                     ))}
                   </div>
-                </section>
-              )}
+                )}
+              </section>
             </>
           )}
         </main>
