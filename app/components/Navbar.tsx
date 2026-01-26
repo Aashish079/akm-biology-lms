@@ -8,6 +8,7 @@ const navLinks = [
   { href: "/#about", label: "About" },
   { href: "/courses", label: "Courses" },
   { href: "/#contact", label: "Contact" },
+  { href: "/login", label: "Login/Register" },
 ];
 
 export default function Navbar() {

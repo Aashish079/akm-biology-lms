@@ -28,11 +28,11 @@ export const metadata: Metadata = {
     template: "%s | AKM Biology - Nepal's #1 Medical Entrance Expert",
   },
   description:
-    "Master CEE Biology & MBBS Entrance with Arun Kumar Mahaseth (AKM Sir) - Nepal's top medical entrance instructor with 17+ years experience. Join 100K+ successful students. Best biology courses in Nepal for CEE-UG, MBBS entrance preparation. Top CEE students trained here.",
+    "Master CEE Biology & MBBS Entrance with Arun Kumar Mahaseth (AKM Sir) - Nepal's top medical entrance instructor with 17+ years experience. Join 100K+ successful students. Best biology courses in Nepal for CEE-UG, MBBS entrance preparation. Top CEE students made here.",
   keywords: [
     // Primary target keywords
     "CEE Biology",
-    "CEE Bio",
+    "akm sir botany",
     "MBBS Biology",
     "MBBS Entrance",
     "Arun Kumar Mahaseth",

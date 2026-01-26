@@ -1,0 +1,309 @@
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+
+interface ApiOptions extends RequestInit {
+  skipAuth?: boolean;
+}
+
+// Get device ID for login
+export const getDeviceId = (): string => {
+  if (typeof window === 'undefined') return '';
+  let deviceId = localStorage.getItem('device_id');
+  if (!deviceId) {
+    deviceId = crypto.randomUUID();
+    localStorage.setItem('device_id', deviceId);
+  }
+  return deviceId;
+};
+
+export async function apiClient<T = unknown>(endpoint: string, options: ApiOptions = {}): Promise<T> {
+  const { skipAuth = false, ...fetchOptions } = options;
+  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+
+  const response = await fetch(`${API_URL}/api/v1${endpoint}`, {
+    ...fetchOptions,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(!skipAuth && token && { Authorization: `Bearer ${token}` }),
+      ...fetchOptions.headers,
+    },
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'An error occurred' }));
+    throw new Error(error.detail || `API Error: ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// Types
+export interface Pagination {
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  pageSize: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
+export interface UserInfo {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  is_active: boolean;
+  is_verified: boolean;
+}
+
+export interface StudentProfile {
+  first_name: string;
+  last_name: string;
+  phone: string;
+  location: string;
+}
+
+export interface LoginResponse {
+  access_token: string;
+  token_type: string;
+  message?: string;
+  user?: UserInfo;
+}
+
+export interface Course {
+  id: string;
+  title: string;
+  description: string | null;
+  price: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface CoursesResponse {
+  message: string;
+  data: Course[];
+}
+
+export interface LessonVideo {
+  id: string;
+  title: string | null;
+  video_id: string;
+  created_at: string;
+}
+
+export interface LessonNote {
+  id: string;
+  title: string | null;
+  lecture_note_path: string;
+  created_at: string;
+}
+
+export interface Lesson {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  videos: LessonVideo[];
+  notes: LessonNote[];
+  created_at: string;
+}
+
+export interface LessonsResponse {
+  message: string;
+  data: Lesson[];
+}
+
+export interface LessonResponse {
+  message: string;
+  data: Lesson;
+}
+
+export interface EnrollmentUser {
+  id: string;
+  email: string;
+  full_name: string;
+}
+
+export interface EnrollmentCourse {
+  id: string;
+  title: string;
+  price: number;
+}
+
+export interface Enrollment {
+  id: string;
+  user_id: string;
+  course_id: string;
+  status: 'pending' | 'approved' | 'rejected';
+  payment_proof_file: string | null;
+  remarks: string | null;
+  created_at: string;
+  user: EnrollmentUser | null;
+  course: EnrollmentCourse | null;
+}
+
+export interface EnrollmentListResponse {
+  message: string;
+  data: {
+    enrollments: Enrollment[];
+    pagination: Pagination;
+  };
+}
+
+export interface EnrollmentResponse {
+  message: string;
+  data: Enrollment;
+}
+
+// Auth API
+export const login = async (email: string, password: string): Promise<{ access_token: string; user: UserInfo }> => {
+
+  const response = await fetch(`${API_URL}/api/v1/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Device-Id': getDeviceId(),
+      'User-Agent': typeof navigator !== 'undefined' ? navigator.userAgent : 'node',
+    },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Invalid credentials' }));
+    throw new Error(error.detail || 'Login failed');
+  }
+
+  const result: {data: LoginResponse} = await response.json();
+
+  if (!result.data||!result.data.user) {
+    throw new Error('User info not found in response');
+  }
+
+  return {
+    access_token: result.data.access_token,
+    user: result.data.user,
+  };
+};
+
+export const register = async (
+  email: string,
+  password: string,
+  firstName: string,
+  lastName: string,
+  phone: string,
+  location: string
+): Promise<{ message: string }> => {
+  const response = await fetch(`${API_URL}/api/v1/auth/register`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      email,
+      password,
+      first_name: firstName,
+      last_name: lastName,
+      phone,
+      location,
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Registration failed' }));
+    throw new Error(error.detail || 'Registration failed');
+  }
+
+  return response.json();
+};
+
+export const verifyOtp = async (email: string, otp: string): Promise<{ message: string }> => {
+  const response = await fetch(`${API_URL}/api/v1/auth/verify`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email, otp }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Verification failed' }));
+    throw new Error(error.detail || 'Verification failed');
+  }
+
+  return response.json();
+};
+
+export const logout = async (): Promise<void> => {
+  try {
+    await apiClient('/auth/logout', {
+      method: 'POST',
+      headers: {
+        'X-Device-ID': getDeviceId(),
+      },
+    });
+  } finally {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('access_token');
+      localStorage.removeItem('user');
+    }
+  }
+};
+
+export const getCurrentUser = (): Promise<{ message: string; data: UserInfo }> =>
+  apiClient('/auth/me');
+
+// Courses API
+export const getCourses = (skip: number = 0, limit: number = 100): Promise<CoursesResponse> =>
+  apiClient(`/courses?skip=${skip}&limit=${limit}`);
+
+// Lessons API
+export const getLessons = (courseId: string): Promise<LessonsResponse> =>
+  apiClient(`/lessons/course/${courseId}`);
+
+export const getLesson = (lessonId: string): Promise<LessonResponse> =>
+  apiClient(`/lessons/${lessonId}`);
+
+// Enrollments API
+export const getMyEnrollments = (page: number = 1, pageSize: number = 10): Promise<EnrollmentListResponse> =>
+  apiClient(`/enrollments?page=${page}&page_size=${pageSize}`);
+
+export const createEnrollment = async (courseId: string, paymentProof: File): Promise<EnrollmentResponse> => {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+
+  const formData = new FormData();
+  formData.append('course_id', courseId);
+  formData.append('file', paymentProof);
+
+  const response = await fetch(`${API_URL}/api/v1/enrollments`, {
+    method: 'POST',
+    headers: {
+      ...(token && { Authorization: `Bearer ${token}` }),
+    },
+    body: formData,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Enrollment failed' }));
+    throw new Error(error.detail || 'Enrollment failed');
+  }
+
+  return response.json();
+};
+
+// Bunny.net video embed URL helper
+export const getBunnyEmbedUrl = (videoId: string): string => {
+  const libraryId = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID || '';
+  return `https://iframe.mediadelivery.net/embed/${libraryId}/${videoId}`;
+};
+
+// Static file URL helper
+export const getStaticUrl = (path: string): string => {
+  // If it's already a full URL (CloudFront/S3), return as-is
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+  // Local static files
+  if (path.startsWith('/static/')) {
+    return `${API_URL}/api/v1${path}`;
+  }
+  return `${API_URL}/api/v1/static/${path}`;
+};

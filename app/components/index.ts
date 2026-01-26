@@ -7,3 +7,4 @@ export { default as Testimonials } from "./Testimonials";
 export { default as Contact } from "./Contact";
 export { default as Footer } from "./Footer";
 export { default as SmoothImage } from "./SmoothImage";
+export { default as ProtectedRoute } from "./ProtectedRoute";
