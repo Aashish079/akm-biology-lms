@@ -234,7 +234,12 @@ export const verifyOtp = async (email: string, otp: string): Promise<{ message: 
 
 export const logout = async (): Promise<void> => {
   try {
-    await apiClient('/auth/logout', { method: 'POST' });
+    await apiClient('/auth/logout', {
+      method: 'POST',
+      headers: {
+        'X-Device-ID': getDeviceId(),
+      },
+    });
   } finally {
     if (typeof window !== 'undefined') {
       localStorage.removeItem('access_token');
@@ -292,6 +297,11 @@ export const getBunnyEmbedUrl = (videoId: string): string => {
 
 // Static file URL helper
 export const getStaticUrl = (path: string): string => {
+  // If it's already a full URL (CloudFront/S3), return as-is
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+  // Local static files
   if (path.startsWith('/static/')) {
     return `${API_URL}/api/v1${path}`;
   }
