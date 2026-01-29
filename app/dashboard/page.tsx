@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getCourses, getMyEnrollments, logout, Course, Enrollment } from '@/lib/api';
-import { getStoredUser, clearAuthData } from '@/lib/auth';
+import { getStoredUser } from '@/lib/auth';
 
 interface EnrolledCourse extends Course {
   enrollment: Enrollment;
@@ -57,12 +57,7 @@ export default function DashboardPage() {
   };
 
   const handleLogout = async () => {
-    try {
-      await logout();
-    } catch {
-      // Ignore error, still clear local data
-    }
-    clearAuthData();
+    await logout(); // This handles both API call and clearing local auth data
     router.push('/login');
   };
 
