@@ -233,17 +233,29 @@ export const verifyOtp = async (email: string, otp: string): Promise<{ message: 
 };
 
 export const logout = async (): Promise<void> => {
-  try {
-    await apiClient('/auth/logout', {
-      method: 'POST',
-      headers: {
-        'X-Device-ID': getDeviceId(),
-      },
-    });
-  } finally {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('access_token');
-      localStorage.removeItem('user');
+  const token = typeof window !== 'undefined' ? localStorage.getItem('access_token') : null;
+  const deviceId = getDeviceId();
+
+  // Clear local storage first to prevent issues if API call fails
+  if (typeof window !== 'undefined') {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('user');
+  }
+
+  // Try to logout from server to free device slot
+  if (token && deviceId) {
+    try {
+      await fetch(`${API_URL}/api/v1/auth/logout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+          'X-Device-ID': deviceId,
+        },
+        body: JSON.stringify({}), // Empty body required by LogoutRequest schema
+      });
+    } catch {
+      // Ignore logout API errors - user is already logged out locally
     }
   }
 };

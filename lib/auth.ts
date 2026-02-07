@@ -29,7 +29,8 @@ export const clearAuthData = (): void => {
   if (typeof window === 'undefined') return;
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
-  localStorage.removeItem('device_id');
+  // NOTE: Do NOT remove device_id - it should persist across login/logout
+  // The device_id represents this browser/device and is freed on the server during logout
 };
 
 export const isAuthenticated = (): boolean => {
