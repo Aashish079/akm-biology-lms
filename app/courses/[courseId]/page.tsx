@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
-import { getCourses, getLessons, Course, Lesson, getBunnyEmbedUrl, getStaticUrl } from '@/lib/api';
+import { getCourses, getLessons, Course, Lesson, LessonNote, getBunnyEmbedUrl, getStaticUrl } from '@/lib/api';
 
 export default function CoursePage() {
   const params = useParams();
@@ -16,6 +16,7 @@ export default function CoursePage() {
   const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [viewingNote, setViewingNote] = useState<LessonNote | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -49,6 +50,22 @@ export default function CoursePage() {
     setSelectedLesson(lesson);
     setSelectedVideoIndex(0);
   };
+
+  const closePdfViewer = useCallback(() => setViewingNote(null), []);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closePdfViewer();
+    };
+    if (viewingNote) {
+      document.addEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = 'hidden';
+    }
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [viewingNote, closePdfViewer]);
 
   if (loading) {
     return (
@@ -229,12 +246,10 @@ export default function CoursePage() {
                     <h3 className="text-lg font-semibold text-gray-900 mb-4">Lecture Notes</h3>
                     <div className="space-y-3">
                       {selectedLesson.notes.map((note) => (
-                        <a
+                        <button
                           key={note.id}
-                          href={getStaticUrl(note.lecture_note_path)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl hover:bg-emerald-50 transition-colors group"
+                          onClick={() => setViewingNote(note)}
+                          className="w-full flex items-center gap-3 p-4 bg-gray-50 rounded-xl hover:bg-emerald-50 transition-colors group text-left"
                         >
                           <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
                             <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -245,12 +260,13 @@ export default function CoursePage() {
                             <h4 className="font-medium text-gray-900 group-hover:text-emerald-700">
                               {note.title || 'Lecture Note'}
                             </h4>
-                            <p className="text-sm text-gray-500">Click to download</p>
+                            <p className="text-sm text-gray-500">Click to view</p>
                           </div>
                           <svg className="w-5 h-5 text-gray-400 group-hover:text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                           </svg>
-                        </a>
+                        </button>
                       ))}
                     </div>
                   </div>
@@ -285,6 +301,41 @@ export default function CoursePage() {
           </main>
         </div>
       </div>
+
+        {/* PDF Viewer Modal */}
+        {viewingNote && (
+          <div
+            className="fixed inset-0 z-[100] bg-black/80 flex flex-col"
+            onContextMenu={(e) => e.preventDefault()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-6 py-4 bg-gray-900">
+              <h3 className="text-white font-medium truncate">
+                {viewingNote.title || 'Lecture Note'}
+              </h3>
+              <button
+                onClick={closePdfViewer}
+                className="text-gray-400 hover:text-white transition-colors p-1"
+              >
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* PDF Embed */}
+            <div className="flex-1 relative select-none">
+              <iframe
+                src={`${getStaticUrl(viewingNote.lecture_note_path)}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`}
+                className="w-full h-full"
+                style={{ pointerEvents: 'auto' }}
+                title={viewingNote.title || 'Lecture Note'}
+              />
+              {/* Transparent overlay on corners to block download buttons that some browsers show */}
+              <div className="absolute top-0 right-0 w-16 h-16 bg-transparent" />
+            </div>
+          </div>
+        )}
     </ProtectedRoute>
   );
 }
