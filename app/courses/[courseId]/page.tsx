@@ -109,6 +109,15 @@ export default function CoursePage() {
 
   return (
     <ProtectedRoute>
+      <style>{`
+        @keyframes watermark-drift {
+          0%   { top: 8%;  left: 5%;  }
+          25%  { top: 75%; left: 60%; }
+          50%  { top: 15%; left: 80%; }
+          75%  { top: 65%; left: 10%; }
+          100% { top: 8%;  left: 5%;  }
+        }
+      `}</style>
       <div className="min-h-screen bg-gray-50">
         {/* Header */}
         <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -202,13 +211,28 @@ export default function CoursePage() {
                 {/* Video Player */}
                 {selectedLesson.videos.length > 0 && (
                   <div className="mb-8">
-                    <div className="aspect-video bg-black rounded-2xl overflow-hidden shadow-lg">
+                    <div className="aspect-video bg-black rounded-2xl overflow-hidden shadow-lg relative">
                       <iframe
                         src={getBunnyEmbedUrl(selectedLesson.videos[selectedVideoIndex].video_id)}
                         className="w-full h-full"
                         allowFullScreen
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       />
+                      {/* Video watermark */}
+                      <div
+                        className="absolute pointer-events-none"
+                        style={{
+                          zIndex: 10,
+                          color: 'rgba(255, 255, 255, 0.15)',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          userSelect: 'none',
+                          letterSpacing: '0.5px',
+                          animation: 'watermark-drift 30s ease-in-out infinite',
+                        }}
+                      >
+                        {watermarkText}
+                      </div>
                     </div>
 
                     {/* Video List (if multiple videos) */}
@@ -334,40 +358,20 @@ export default function CoursePage() {
                 style={{ pointerEvents: 'auto' }}
                 title={viewingNote.title || 'Lecture Note'}
               />
-              {/* Watermark overlay */}
+              {/* Watermark */}
               <div
-                className="absolute inset-0 pointer-events-none overflow-hidden"
-                style={{ zIndex: 10 }}
+                className="absolute pointer-events-none"
+                style={{
+                  zIndex: 10,
+                  color: 'rgba(0, 0, 0, 0.12)',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  userSelect: 'none',
+                  letterSpacing: '0.5px',
+                  animation: 'watermark-drift 30s ease-in-out infinite',
+                }}
               >
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gridAutoRows: '220px',
-                    gap: '40px',
-                    padding: '40px',
-                    transform: 'rotate(-25deg)',
-                    transformOrigin: 'center center',
-                    scale: '1.5',
-                  }}
-                >
-                  {Array.from({ length: 18 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className="flex items-center justify-center text-center whitespace-nowrap"
-                      style={{
-                        color: 'rgba(0, 0, 0, 0.08)',
-                        fontSize: '14px',
-                        fontWeight: 600,
-                        userSelect: 'none',
-                        letterSpacing: '0.5px',
-                      }}
-                    >
-                      {watermarkText}
-                    </div>
-                  ))}
-                </div>
+                {watermarkText}
               </div>
               {/* Transparent overlay on corners to block download buttons that some browsers show */}
               <div className="absolute top-0 right-0 w-16 h-16 bg-transparent" />
