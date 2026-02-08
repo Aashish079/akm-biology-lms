@@ -5,10 +5,13 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getCourses, getLessons, Course, Lesson, LessonNote, getBunnyEmbedUrl, getStaticUrl } from '@/lib/api';
+import { getStoredUser } from '@/lib/auth';
 
 export default function CoursePage() {
   const params = useParams();
   const courseId = params.courseId as string;
+  const user = getStoredUser();
+  const watermarkText = `${user?.full_name || 'User'} | ${user?.email || ''}`;
 
   const [course, setCourse] = useState<Course | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -331,6 +334,41 @@ export default function CoursePage() {
                 style={{ pointerEvents: 'auto' }}
                 title={viewingNote.title || 'Lecture Note'}
               />
+              {/* Watermark overlay */}
+              <div
+                className="absolute inset-0 pointer-events-none overflow-hidden"
+                style={{ zIndex: 10 }}
+              >
+                <div
+                  className="absolute inset-0"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, 1fr)',
+                    gridAutoRows: '220px',
+                    gap: '40px',
+                    padding: '40px',
+                    transform: 'rotate(-25deg)',
+                    transformOrigin: 'center center',
+                    scale: '1.5',
+                  }}
+                >
+                  {Array.from({ length: 18 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="flex items-center justify-center text-center whitespace-nowrap"
+                      style={{
+                        color: 'rgba(0, 0, 0, 0.08)',
+                        fontSize: '14px',
+                        fontWeight: 600,
+                        userSelect: 'none',
+                        letterSpacing: '0.5px',
+                      }}
+                    >
+                      {watermarkText}
+                    </div>
+                  ))}
+                </div>
+              </div>
               {/* Transparent overlay on corners to block download buttons that some browsers show */}
               <div className="absolute top-0 right-0 w-16 h-16 bg-transparent" />
             </div>
