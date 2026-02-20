@@ -5,10 +5,13 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getCourses, getLessons, Course, Lesson, LessonNote, getBunnyEmbedUrl, getStaticUrl } from '@/lib/api';
+import { getStoredUser } from '@/lib/auth';
 
 export default function CoursePage() {
   const params = useParams();
   const courseId = params.courseId as string;
+  const user = getStoredUser();
+  const watermarkText = `${user?.full_name || 'User'} | ${user?.email || ''}`;
 
   const [course, setCourse] = useState<Course | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -106,6 +109,15 @@ export default function CoursePage() {
 
   return (
     <ProtectedRoute>
+      <style>{`
+        @keyframes watermark-drift {
+          0%   { top: 8%;  left: 5%;  }
+          25%  { top: 75%; left: 60%; }
+          50%  { top: 15%; left: 80%; }
+          75%  { top: 65%; left: 10%; }
+          100% { top: 8%;  left: 5%;  }
+        }
+      `}</style>
       <div className="min-h-screen bg-gray-50">
         {/* Header */}
         <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
@@ -199,13 +211,28 @@ export default function CoursePage() {
                 {/* Video Player */}
                 {selectedLesson.videos.length > 0 && (
                   <div className="mb-8">
-                    <div className="aspect-video bg-black rounded-2xl overflow-hidden shadow-lg">
+                    <div className="aspect-video bg-black rounded-2xl overflow-hidden shadow-lg relative">
                       <iframe
                         src={getBunnyEmbedUrl(selectedLesson.videos[selectedVideoIndex].video_id)}
                         className="w-full h-full"
                         allowFullScreen
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       />
+                      {/* Video watermark */}
+                      <div
+                        className="absolute pointer-events-none"
+                        style={{
+                          zIndex: 10,
+                          color: 'rgba(255, 255, 255, 0.15)',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                          userSelect: 'none',
+                          letterSpacing: '0.5px',
+                          animation: 'watermark-drift 30s ease-in-out infinite',
+                        }}
+                      >
+                        {watermarkText}
+                      </div>
                     </div>
 
                     {/* Video List (if multiple videos) */}
@@ -331,6 +358,21 @@ export default function CoursePage() {
                 style={{ pointerEvents: 'auto' }}
                 title={viewingNote.title || 'Lecture Note'}
               />
+              {/* Watermark */}
+              <div
+                className="absolute pointer-events-none"
+                style={{
+                  zIndex: 10,
+                  color: 'rgba(0, 0, 0, 0.12)',
+                  fontSize: '13px',
+                  fontWeight: 600,
+                  userSelect: 'none',
+                  letterSpacing: '0.5px',
+                  animation: 'watermark-drift 30s ease-in-out infinite',
+                }}
+              >
+                {watermarkText}
+              </div>
               {/* Transparent overlay on corners to block download buttons that some browsers show */}
               <div className="absolute top-0 right-0 w-16 h-16 bg-transparent" />
             </div>
