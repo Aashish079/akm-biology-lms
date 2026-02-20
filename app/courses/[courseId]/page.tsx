@@ -20,6 +20,7 @@ export default function CoursePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [viewingResource, setViewingResource] = useState<LessonResource | null>(null);
+  const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetchData();
@@ -34,14 +35,18 @@ export default function CoursePage() {
       ]);
 
       const found = coursesRes.data.find((c) => c.id === courseId);
-      if (found) {
-        setCourse(found);
-      }
+      if (found) setCourse(found);
 
       const lessonList = lessonsRes.data.lessons;
       setLessons(lessonList);
+
+      // Auto-expand all topics that have sub-lessons
+      setExpandedTopics(new Set(lessonList.filter((l) => l.sub_lessons.length > 0).map((l) => l.id)));
+
+      // Select first available content: first sub-lesson or first topic
       if (lessonList.length > 0) {
-        setSelectedLesson(lessonList[0]);
+        const first = lessonList[0];
+        setSelectedLesson(first.sub_lessons.length > 0 ? first.sub_lessons[0] : first);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load course');
@@ -50,9 +55,17 @@ export default function CoursePage() {
     }
   };
 
-  const handleLessonSelect = (lesson: Lesson) => {
+  const selectLesson = (lesson: Lesson) => {
     setSelectedLesson(lesson);
     setSelectedVideoIndex(0);
+  };
+
+  const toggleTopic = (topicId: string) => {
+    setExpandedTopics((prev) => {
+      const next = new Set(prev);
+      next.has(topicId) ? next.delete(topicId) : next.add(topicId);
+      return next;
+    });
   };
 
   const closeResourceViewer = useCallback(() => setViewingResource(null), []);
@@ -71,17 +84,13 @@ export default function CoursePage() {
     };
   }, [viewingResource, closeResourceViewer]);
 
-  /** Returns a simple file-extension label for display */
-  const getFileExtension = (filePath: string): string => {
-    const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
-    return ext.toUpperCase();
-  };
+  const getFileExtension = (filePath: string): string =>
+    (filePath.split('.').pop()?.toLowerCase() ?? '').toUpperCase();
 
-  /** True if the file can be previewed inline (PDF or image) */
-  const isPreviewable = (filePath: string): boolean => {
-    const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
-    return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext);
-  };
+  const isPreviewable = (filePath: string): boolean =>
+    ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(filePath.split('.').pop()?.toLowerCase() ?? '');
+
+  const totalLessons = lessons.reduce((acc, l) => acc + 1 + l.sub_lessons.length, 0);
 
   if (loading) {
     return (
@@ -147,7 +156,9 @@ export default function CoursePage() {
                 </Link>
                 <div>
                   <h1 className="text-xl font-bold text-gray-900">{course?.title}</h1>
-                  <p className="text-sm text-gray-500">{lessons.length} lesson{lessons.length !== 1 ? 's' : ''}</p>
+                  <p className="text-sm text-gray-500">
+                    {lessons.length} topic{lessons.length !== 1 ? 's' : ''} · {totalLessons} total lesson{totalLessons !== 1 ? 's' : ''}
+                  </p>
                 </div>
               </div>
             </div>
@@ -155,63 +166,139 @@ export default function CoursePage() {
         </header>
 
         <div className="flex flex-col lg:flex-row">
-          {/* Sidebar - Lessons List */}
+          {/* Sidebar */}
           <aside className="w-full lg:w-80 bg-white border-r border-gray-200 lg:min-h-[calc(100vh-73px)] overflow-y-auto">
             <div className="p-4">
-              <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-4">
+              <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
                 Course Content
               </h2>
+
               {lessons.length === 0 ? (
                 <p className="text-gray-500 text-sm">No lessons available yet.</p>
               ) : (
-                <div className="space-y-2">
-                  {lessons.map((lesson, index) => (
-                    <button
-                      key={lesson.id}
-                      onClick={() => handleLessonSelect(lesson)}
-                      className={`w-full text-left p-4 rounded-xl transition-all ${
-                        selectedLesson?.id === lesson.id
-                          ? 'bg-emerald-50 border-2 border-emerald-500'
-                          : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
-                      }`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-semibold ${
-                          selectedLesson?.id === lesson.id
-                            ? 'bg-emerald-500 text-white'
-                            : 'bg-gray-200 text-gray-600'
-                        }`}>
-                          {index + 1}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h3 className={`font-medium text-sm leading-snug ${
-                            selectedLesson?.id === lesson.id ? 'text-emerald-700' : 'text-gray-900'
+                <div className="space-y-1.5">
+                  {lessons.map((topic, topicIndex) => {
+                    const hasSubLessons = topic.sub_lessons.length > 0;
+                    const isExpanded = expandedTopics.has(topic.id);
+                    const isTopicSelected = selectedLesson?.id === topic.id;
+
+                    return (
+                      <div key={topic.id}>
+                        {/* Topic header */}
+                        <button
+                          onClick={() => {
+                            if (hasSubLessons) {
+                              toggleTopic(topic.id);
+                            } else {
+                              selectLesson(topic);
+                            }
+                          }}
+                          className={`w-full text-left px-3 py-2.5 rounded-xl transition-all flex items-center gap-2.5 ${
+                            isTopicSelected
+                              ? 'bg-emerald-50 border-2 border-emerald-500'
+                              : 'border-2 border-transparent hover:bg-gray-50'
+                          }`}
+                        >
+                          {/* Topic number badge */}
+                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold ${
+                            isTopicSelected ? 'bg-emerald-500 text-white' : 'bg-gray-100 text-gray-500'
                           }`}>
-                            {lesson.title}
-                          </h3>
-                          <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500">
-                            {lesson.videos.length > 0 && (
-                              <span className="flex items-center gap-1">
-                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                {lesson.videos.length} video{lesson.videos.length > 1 ? 's' : ''}
-                              </span>
+                            {topicIndex + 1}
+                          </div>
+
+                          <div className="min-w-0 flex-1">
+                            <p className={`font-semibold text-sm leading-tight truncate ${
+                              isTopicSelected ? 'text-emerald-700' : 'text-gray-900'
+                            }`}>
+                              {topic.title}
+                            </p>
+                            {hasSubLessons && (
+                              <p className="text-xs text-gray-400 mt-0.5">
+                                {topic.sub_lessons.length} lesson{topic.sub_lessons.length !== 1 ? 's' : ''}
+                              </p>
                             )}
-                            {lesson.resources.length > 0 && (
-                              <span className="flex items-center gap-1">
-                                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                </svg>
-                                {lesson.resources.length} resource{lesson.resources.length > 1 ? 's' : ''}
-                              </span>
+                            {!hasSubLessons && (topic.videos.length > 0 || topic.resources.length > 0) && (
+                              <div className="flex items-center gap-2 mt-0.5 text-xs text-gray-400">
+                                {topic.videos.length > 0 && (
+                                  <span>{topic.videos.length} video{topic.videos.length !== 1 ? 's' : ''}</span>
+                                )}
+                                {topic.resources.length > 0 && (
+                                  <span>{topic.resources.length} resource{topic.resources.length !== 1 ? 's' : ''}</span>
+                                )}
+                              </div>
                             )}
                           </div>
-                        </div>
+
+                          {hasSubLessons && (
+                            <svg
+                              className={`w-4 h-4 text-gray-400 flex-shrink-0 transition-transform duration-200 ${
+                                isExpanded ? 'rotate-180' : ''
+                              }`}
+                              fill="none"
+                              stroke="currentColor"
+                              viewBox="0 0 24 24"
+                            >
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                          )}
+                        </button>
+
+                        {/* Sub-lessons */}
+                        {hasSubLessons && isExpanded && (
+                          <div className="ml-5 mt-1 pl-3 border-l-2 border-gray-100 space-y-0.5">
+                            {topic.sub_lessons.map((sub, subIndex) => {
+                              const isSubSelected = selectedLesson?.id === sub.id;
+                              return (
+                                <button
+                                  key={sub.id}
+                                  onClick={() => selectLesson(sub)}
+                                  className={`w-full text-left px-3 py-2 rounded-lg transition-all ${
+                                    isSubSelected
+                                      ? 'bg-emerald-50 border border-emerald-300'
+                                      : 'border border-transparent hover:bg-gray-50'
+                                  }`}
+                                >
+                                  <div className="flex items-start gap-2">
+                                    <span className={`text-xs font-mono flex-shrink-0 mt-0.5 ${
+                                      isSubSelected ? 'text-emerald-500' : 'text-gray-400'
+                                    }`}>
+                                      {topicIndex + 1}.{subIndex + 1}
+                                    </span>
+                                    <div className="min-w-0">
+                                      <p className={`font-medium text-xs leading-snug ${
+                                        isSubSelected ? 'text-emerald-700' : 'text-gray-800'
+                                      }`}>
+                                        {sub.title}
+                                      </p>
+                                      <div className="flex items-center gap-2 mt-0.5 text-xs text-gray-400">
+                                        {sub.videos.length > 0 && (
+                                          <span className="flex items-center gap-0.5">
+                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            {sub.videos.length}
+                                          </span>
+                                        )}
+                                        {sub.resources.length > 0 && (
+                                          <span className="flex items-center gap-0.5">
+                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                            </svg>
+                                            {sub.resources.length}
+                                          </span>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        )}
                       </div>
-                    </button>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
@@ -288,6 +375,11 @@ export default function CoursePage() {
 
                 {/* ── Lesson Details ── */}
                 <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                  {selectedLesson.parent_id && (
+                    <p className="text-xs font-medium text-emerald-600 uppercase tracking-wider mb-1">
+                      {lessons.find((t) => t.id === selectedLesson.parent_id)?.title}
+                    </p>
+                  )}
                   <h2 className="text-xl font-bold text-gray-900 mb-2">{selectedLesson.title}</h2>
                   {selectedLesson.description && (
                     <p className="text-gray-600 leading-relaxed">{selectedLesson.description}</p>
@@ -316,20 +408,15 @@ export default function CoursePage() {
                             key={resource.id}
                             className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-emerald-200 hover:bg-emerald-50 transition-colors group"
                           >
-                            {/* File type badge */}
                             <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-200 transition-colors">
                               <span className="text-[10px] font-bold text-emerald-700 leading-none">{ext || 'FILE'}</span>
                             </div>
-
-                            {/* File name */}
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-gray-900 text-sm truncate group-hover:text-emerald-800">
                                 {resource.title || 'Resource'}
                               </p>
                               <p className="text-xs text-gray-400 mt-0.5">{ext} file</p>
                             </div>
-
-                            {/* Action buttons */}
                             <div className="flex items-center gap-1 flex-shrink-0">
                               {canPreview && (
                                 <button

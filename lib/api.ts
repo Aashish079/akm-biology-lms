@@ -100,10 +100,12 @@ export interface LessonResource {
 export interface Lesson {
   id: string;
   course_id: string;
+  parent_id: string | null;
   title: string;
   description: string | null;
   videos: LessonVideo[];
   resources: LessonResource[];
+  sub_lessons: Lesson[];
   created_at: string;
 }
 
