@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
-import { getCourses, getLessons, Course, Lesson, LessonNote, getBunnyEmbedUrl, getStaticUrl } from '@/lib/api';
+import { getCourses, getLessons, Course, Lesson, LessonResource, getBunnyEmbedUrl, getStaticUrl } from '@/lib/api';
 import { getStoredUser } from '@/lib/auth';
 
 export default function CoursePage() {
@@ -19,7 +19,7 @@ export default function CoursePage() {
   const [selectedVideoIndex, setSelectedVideoIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [viewingNote, setViewingNote] = useState<LessonNote | null>(null);
+  const [viewingResource, setViewingResource] = useState<LessonResource | null>(null);
 
   useEffect(() => {
     fetchData();
@@ -38,9 +38,10 @@ export default function CoursePage() {
         setCourse(found);
       }
 
-      setLessons(lessonsRes.data);
-      if (lessonsRes.data.length > 0) {
-        setSelectedLesson(lessonsRes.data[0]);
+      const lessonList = lessonsRes.data.lessons;
+      setLessons(lessonList);
+      if (lessonList.length > 0) {
+        setSelectedLesson(lessonList[0]);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load course');
@@ -54,13 +55,13 @@ export default function CoursePage() {
     setSelectedVideoIndex(0);
   };
 
-  const closePdfViewer = useCallback(() => setViewingNote(null), []);
+  const closeResourceViewer = useCallback(() => setViewingResource(null), []);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closePdfViewer();
+      if (e.key === 'Escape') closeResourceViewer();
     };
-    if (viewingNote) {
+    if (viewingResource) {
       document.addEventListener('keydown', handleKeyDown);
       document.body.style.overflow = 'hidden';
     }
@@ -68,7 +69,19 @@ export default function CoursePage() {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = '';
     };
-  }, [viewingNote, closePdfViewer]);
+  }, [viewingResource, closeResourceViewer]);
+
+  /** Returns a simple file-extension label for display */
+  const getFileExtension = (filePath: string): string => {
+    const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
+    return ext.toUpperCase();
+  };
+
+  /** True if the file can be previewed inline (PDF or image) */
+  const isPreviewable = (filePath: string): boolean => {
+    const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
+    return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext);
+  };
 
   if (loading) {
     return (
@@ -134,7 +147,7 @@ export default function CoursePage() {
                 </Link>
                 <div>
                   <h1 className="text-xl font-bold text-gray-900">{course?.title}</h1>
-                  <p className="text-sm text-gray-500">{lessons.length} lessons</p>
+                  <p className="text-sm text-gray-500">{lessons.length} lesson{lessons.length !== 1 ? 's' : ''}</p>
                 </div>
               </div>
             </div>
@@ -163,20 +176,20 @@ export default function CoursePage() {
                       }`}
                     >
                       <div className="flex items-start gap-3">
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-semibold ${
                           selectedLesson?.id === lesson.id
                             ? 'bg-emerald-500 text-white'
                             : 'bg-gray-200 text-gray-600'
                         }`}>
                           {index + 1}
                         </div>
-                        <div>
-                          <h3 className={`font-medium ${
+                        <div className="min-w-0 flex-1">
+                          <h3 className={`font-medium text-sm leading-snug ${
                             selectedLesson?.id === lesson.id ? 'text-emerald-700' : 'text-gray-900'
                           }`}>
                             {lesson.title}
                           </h3>
-                          <div className="flex items-center gap-2 mt-1 text-xs text-gray-500">
+                          <div className="flex items-center gap-3 mt-1.5 text-xs text-gray-500">
                             {lesson.videos.length > 0 && (
                               <span className="flex items-center gap-1">
                                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -186,12 +199,12 @@ export default function CoursePage() {
                                 {lesson.videos.length} video{lesson.videos.length > 1 ? 's' : ''}
                               </span>
                             )}
-                            {lesson.notes.length > 0 && (
+                            {lesson.resources.length > 0 && (
                               <span className="flex items-center gap-1">
                                 <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
-                                {lesson.notes.length} note{lesson.notes.length > 1 ? 's' : ''}
+                                {lesson.resources.length} resource{lesson.resources.length > 1 ? 's' : ''}
                               </span>
                             )}
                           </div>
@@ -204,21 +217,46 @@ export default function CoursePage() {
             </div>
           </aside>
 
-          {/* Main Content - Video Player & Notes */}
-          <main className="flex-1 p-6">
+          {/* Main Content */}
+          <main className="flex-1 p-4 sm:p-6">
             {selectedLesson ? (
-              <div className="max-w-4xl mx-auto">
-                {/* Video Player */}
+              <div className="max-w-4xl mx-auto space-y-6">
+
+                {/* ── Video Player ── */}
                 {selectedLesson.videos.length > 0 && (
-                  <div className="mb-8">
-                    <div className="aspect-video bg-black rounded-2xl overflow-hidden shadow-lg relative">
+                  <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    {/* Video tabs (shown when there are multiple videos) */}
+                    {selectedLesson.videos.length > 1 && (
+                      <div className="flex overflow-x-auto border-b border-gray-100 px-4 gap-1 pt-3">
+                        {selectedLesson.videos.map((video, index) => (
+                          <button
+                            key={video.id}
+                            onClick={() => setSelectedVideoIndex(index)}
+                            className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-t-lg text-sm font-medium transition-all border-b-2 -mb-px ${
+                              selectedVideoIndex === index
+                                ? 'border-emerald-500 text-emerald-700 bg-emerald-50'
+                                : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+                            }`}
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            {video.title || `Part ${index + 1}`}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Player */}
+                    <div className="aspect-video bg-black relative">
                       <iframe
                         src={getBunnyEmbedUrl(selectedLesson.videos[selectedVideoIndex].video_id)}
                         className="w-full h-full"
                         allowFullScreen
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       />
-                      {/* Video watermark */}
+                      {/* Floating watermark */}
                       <div
                         className="absolute pointer-events-none"
                         style={{
@@ -235,72 +273,99 @@ export default function CoursePage() {
                       </div>
                     </div>
 
-                    {/* Video List (if multiple videos) */}
-                    {selectedLesson.videos.length > 1 && (
-                      <div className="mt-4">
-                        <h3 className="text-sm font-medium text-gray-700 mb-2">Videos in this lesson:</h3>
-                        <div className="flex flex-wrap gap-2">
-                          {selectedLesson.videos.map((video, index) => (
-                            <button
-                              key={video.id}
-                              onClick={() => setSelectedVideoIndex(index)}
-                              className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                                selectedVideoIndex === index
-                                  ? 'bg-emerald-600 text-white'
-                                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                              }`}
-                            >
-                              {video.title || `Part ${index + 1}`}
-                            </button>
-                          ))}
-                        </div>
+                    {/* Video title (single-video case) */}
+                    {selectedLesson.videos.length === 1 && (
+                      <div className="px-5 py-3 border-t border-gray-100 flex items-center gap-2 text-sm text-gray-600">
+                        <svg className="w-4 h-4 text-emerald-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        {selectedLesson.videos[0].title || selectedLesson.title}
                       </div>
                     )}
-                  </div>
+                  </section>
                 )}
 
-                {/* Lesson Details */}
-                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
-                  <h2 className="text-2xl font-bold text-gray-900 mb-4">{selectedLesson.title}</h2>
+                {/* ── Lesson Details ── */}
+                <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                  <h2 className="text-xl font-bold text-gray-900 mb-2">{selectedLesson.title}</h2>
                   {selectedLesson.description && (
-                    <p className="text-gray-600">{selectedLesson.description}</p>
+                    <p className="text-gray-600 leading-relaxed">{selectedLesson.description}</p>
                   )}
-                </div>
+                </section>
 
-                {/* Lecture Notes */}
-                {selectedLesson.notes.length > 0 && (
-                  <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Lecture Notes</h3>
-                    <div className="space-y-3">
-                      {selectedLesson.notes.map((note) => (
-                        <button
-                          key={note.id}
-                          onClick={() => setViewingNote(note)}
-                          className="w-full flex items-center gap-3 p-4 bg-gray-50 rounded-xl hover:bg-emerald-50 transition-colors group text-left"
-                        >
-                          <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center group-hover:bg-emerald-200 transition-colors">
-                            <svg className="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                            </svg>
+                {/* ── Resources ── */}
+                {selectedLesson.resources.length > 0 && (
+                  <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6">
+                    <h3 className="text-base font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                      <svg className="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                      </svg>
+                      Resources
+                      <span className="ml-1 text-xs font-normal text-gray-400">
+                        ({selectedLesson.resources.length})
+                      </span>
+                    </h3>
+
+                    <div className="space-y-2">
+                      {selectedLesson.resources.map((resource) => {
+                        const ext = getFileExtension(resource.file_path);
+                        const canPreview = isPreviewable(resource.file_path);
+                        return (
+                          <div
+                            key={resource.id}
+                            className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-gray-100 hover:border-emerald-200 hover:bg-emerald-50 transition-colors group"
+                          >
+                            {/* File type badge */}
+                            <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-200 transition-colors">
+                              <span className="text-[10px] font-bold text-emerald-700 leading-none">{ext || 'FILE'}</span>
+                            </div>
+
+                            {/* File name */}
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium text-gray-900 text-sm truncate group-hover:text-emerald-800">
+                                {resource.title || 'Resource'}
+                              </p>
+                              <p className="text-xs text-gray-400 mt-0.5">{ext} file</p>
+                            </div>
+
+                            {/* Action buttons */}
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              {canPreview && (
+                                <button
+                                  onClick={() => setViewingResource(resource)}
+                                  className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-emerald-700 bg-emerald-100 rounded-lg hover:bg-emerald-200 transition-colors"
+                                  title="View inline"
+                                >
+                                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                  </svg>
+                                  View
+                                </button>
+                              )}
+                              <a
+                                href={getStaticUrl(resource.file_path)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+                                title="Open in new tab"
+                              >
+                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                                </svg>
+                                Open
+                              </a>
+                            </div>
                           </div>
-                          <div className="flex-1">
-                            <h4 className="font-medium text-gray-900 group-hover:text-emerald-700">
-                              {note.title || 'Lecture Note'}
-                            </h4>
-                            <p className="text-sm text-gray-500">Click to view</p>
-                          </div>
-                          <svg className="w-5 h-5 text-gray-400 group-hover:text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                          </svg>
-                        </button>
-                      ))}
+                        );
+                      })}
                     </div>
-                  </div>
+                  </section>
                 )}
 
-                {/* Empty State */}
-                {selectedLesson.videos.length === 0 && selectedLesson.notes.length === 0 && (
+                {/* ── Empty State ── */}
+                {selectedLesson.videos.length === 0 && selectedLesson.resources.length === 0 && (
                   <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 text-center">
                     <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                       <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -329,55 +394,60 @@ export default function CoursePage() {
         </div>
       </div>
 
-        {/* PDF Viewer Modal */}
-        {viewingNote && (
-          <div
-            className="fixed inset-0 z-[100] bg-black/80 flex flex-col"
-            onContextMenu={(e) => e.preventDefault()}
-          >
-            {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-gray-900">
+      {/* ── Resource / PDF Viewer Modal ── */}
+      {viewingResource && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/80 flex flex-col"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {/* Modal Header */}
+          <div className="flex items-center justify-between px-6 py-4 bg-gray-900 flex-shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="px-2 py-0.5 bg-emerald-700 text-emerald-100 text-xs font-bold rounded">
+                {getFileExtension(viewingResource.file_path)}
+              </span>
               <h3 className="text-white font-medium truncate">
-                {viewingNote.title || 'Lecture Note'}
+                {viewingResource.title || 'Resource'}
               </h3>
-              <button
-                onClick={closePdfViewer}
-                className="text-gray-400 hover:text-white transition-colors p-1"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
             </div>
-
-            {/* PDF Embed */}
-            <div className="flex-1 relative select-none">
-              <iframe
-                src={`${getStaticUrl(viewingNote.lecture_note_path)}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`}
-                className="w-full h-full"
-                style={{ pointerEvents: 'auto' }}
-                title={viewingNote.title || 'Lecture Note'}
-              />
-              {/* Watermark */}
-              <div
-                className="absolute pointer-events-none"
-                style={{
-                  zIndex: 10,
-                  color: 'rgba(0, 0, 0, 0.12)',
-                  fontSize: '13px',
-                  fontWeight: 600,
-                  userSelect: 'none',
-                  letterSpacing: '0.5px',
-                  animation: 'watermark-drift 30s ease-in-out infinite',
-                }}
-              >
-                {watermarkText}
-              </div>
-              {/* Transparent overlay on corners to block download buttons that some browsers show */}
-              <div className="absolute top-0 right-0 w-16 h-16 bg-transparent" />
-            </div>
+            <button
+              onClick={closeResourceViewer}
+              className="text-gray-400 hover:text-white transition-colors p-1 flex-shrink-0 ml-4"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
-        )}
+
+          {/* Embed */}
+          <div className="flex-1 relative select-none">
+            <iframe
+              src={`${getStaticUrl(viewingResource.file_path)}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`}
+              className="w-full h-full"
+              style={{ pointerEvents: 'auto' }}
+              title={viewingResource.title || 'Resource'}
+            />
+            {/* Watermark */}
+            <div
+              className="absolute pointer-events-none"
+              style={{
+                zIndex: 10,
+                color: 'rgba(0, 0, 0, 0.12)',
+                fontSize: '13px',
+                fontWeight: 600,
+                userSelect: 'none',
+                letterSpacing: '0.5px',
+                animation: 'watermark-drift 30s ease-in-out infinite',
+              }}
+            >
+              {watermarkText}
+            </div>
+            {/* Block corner download button in some browsers */}
+            <div className="absolute top-0 right-0 w-16 h-16 bg-transparent" />
+          </div>
+        </div>
+      )}
     </ProtectedRoute>
   );
 }

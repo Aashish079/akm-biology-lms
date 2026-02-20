@@ -90,10 +90,10 @@ export interface LessonVideo {
   created_at: string;
 }
 
-export interface LessonNote {
+export interface LessonResource {
   id: string;
   title: string | null;
-  lecture_note_path: string;
+  file_path: string;
   created_at: string;
 }
 
@@ -103,13 +103,16 @@ export interface Lesson {
   title: string;
   description: string | null;
   videos: LessonVideo[];
-  notes: LessonNote[];
+  resources: LessonResource[];
   created_at: string;
 }
 
 export interface LessonsResponse {
   message: string;
-  data: Lesson[];
+  data: {
+    lessons: Lesson[];
+    pagination: Pagination;
+  };
 }
 
 export interface LessonResponse {
@@ -289,8 +292,8 @@ export const getCourses = (skip: number = 0, limit: number = 100): Promise<Cours
   apiClient(`/courses?skip=${skip}&limit=${limit}`);
 
 // Lessons API
-export const getLessons = (courseId: string): Promise<LessonsResponse> =>
-  apiClient(`/lessons/course/${courseId}`);
+export const getLessons = (courseId: string, page: number = 1, limit: number = 100): Promise<LessonsResponse> =>
+  apiClient(`/lessons/course/${courseId}?page=${page}&limit=${limit}`);
 
 export const getLesson = (lessonId: string): Promise<LessonResponse> =>
   apiClient(`/lessons/${lessonId}`);
