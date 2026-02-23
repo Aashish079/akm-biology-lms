@@ -103,6 +103,7 @@ export interface Lesson {
   parent_id: string | null;
   title: string;
   description: string | null;
+  sort_order: number;
   videos: LessonVideo[];
   resources: LessonResource[];
   sub_lessons: Lesson[];
