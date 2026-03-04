@@ -11,7 +11,11 @@ export default function CoursePage() {
   const params = useParams();
   const courseId = params.courseId as string;
   const user = getStoredUser();
-  const watermarkText = `${user?.full_name || 'User'} | ${user?.email || ''}${user?.phone ? ` | ${user.phone}` : ''}`;
+  const watermarkLines = [
+    user?.full_name || 'User',
+    user?.email || '',
+    ...(user?.phone ? [user.phone] : []),
+  ];
 
   const [course, setCourse] = useState<Course | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
@@ -354,9 +358,12 @@ export default function CoursePage() {
                           userSelect: 'none',
                           letterSpacing: '0.5px',
                           animation: 'watermark-drift 30s ease-in-out infinite',
+                          display: 'flex',
+                          flexDirection: 'column',
+                          lineHeight: '1.6',
                         }}
                       >
-                        {watermarkText}
+                        {watermarkLines.map((line, i) => <span key={i}>{line}</span>)}
                       </div>
                     </div>
 
@@ -514,9 +521,12 @@ export default function CoursePage() {
                 userSelect: 'none',
                 letterSpacing: '0.5px',
                 animation: 'watermark-drift 30s ease-in-out infinite',
+                display: 'flex',
+                flexDirection: 'column',
+                lineHeight: '1.6',
               }}
             >
-              {watermarkText}
+              {watermarkLines.map((line, i) => <span key={i}>{line}</span>)}
             </div>
             {/* Block corner download button in some browsers */}
             <div className="absolute top-0 right-0 w-16 h-16 bg-transparent" />
