@@ -53,6 +53,7 @@ export interface UserInfo {
   role: string;
   is_active: boolean;
   is_verified: boolean;
+  phone?: string | null;
 }
 
 export interface StudentProfile {
