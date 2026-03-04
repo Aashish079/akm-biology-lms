@@ -11,7 +11,7 @@ export default function CoursePage() {
   const params = useParams();
   const courseId = params.courseId as string;
   const user = getStoredUser();
-  const watermarkText = `${user?.full_name || 'User'} | ${user?.email || ''}`;
+  const watermarkText = `${user?.full_name || 'User'} | ${user?.email || ''}${user?.phone ? ` | ${user.phone}` : ''}`;
 
   const [course, setCourse] = useState<Course | null>(null);
   const [lessons, setLessons] = useState<Lesson[]>([]);
