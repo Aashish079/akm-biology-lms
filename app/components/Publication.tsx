@@ -61,7 +61,7 @@ export default function Publication() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                   </svg>
                 </div>
-                <p className="text-gray-600"><span className="font-medium text-gray-900">Revised Second Edition:</span> Updated content aligned with latest CEE-UG syllabus</p>
+                <p className="text-gray-600"><span className="font-medium text-gray-900">Revised Third Edition:</span> Updated content aligned with latest CEE-UG syllabus</p>
               </div>
             </div>
 
@@ -119,7 +119,7 @@ export default function Publication() {
                 <div className={`absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded-full text-sm font-bold shadow-lg transition-all duration-500 ${
                   imageLoaded ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
                 }`}>
-                  Revised 2nd Edition
+                  Revised 3rd Edition
                 </div>
               </div>
             </div>
