@@ -321,7 +321,7 @@ const jsonLd = {
       author: {
         "@id": `${siteUrl}/#person`,
       },
-      bookEdition: "Revised Second Edition",
+      bookEdition: "Revised Third Edition",
       bookFormat: "https://schema.org/Paperback",
       numberOfPages: 500,
       inLanguage: "en",

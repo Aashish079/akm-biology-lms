@@ -45,39 +45,84 @@ const videoTestimonials = [
 const testimonials = [
   {
     id: 1,
-    name: "Priya Sharma",
-    role: "Medical Student, TU",
-    image: "/testimonials/student1.jpg",
-    content: "AKM Sir's teaching methodology is exceptional. His way of explaining complex topics with real-life examples made biology my favorite subject. I cleared my medical entrance with a top score!",
+    name: "Anup Dahal",
+    role: "MBBS Rank 4, BDS Rank 1, IOM, TU",
+    image: "testimonials/anup.jpg",
+    content: "Thank you soo much sir! ✨ It wouldn't have been possible without your support and guidance..! I truly express my gratitude for leading me the correct path throughout my journey! I feel honourable that I am a student of yours, and got to embrace the wonderful classes full of knowledge that were enjoyable all the time!! Truly! You are the favorite one sir!! ❤️",
     rating: 5,
-    achievement: "Ranked 15th in MBBS Entrance",
+    achievement: "Grateful AKM Biology Graduate",
   },
   {
     id: 2,
-    name: "Rajesh Thapa",
-    role: "MBBS Student, IOM",
-    image: "/testimonials/student2.jpg",
-    content: "The study materials and regular tests helped me track my progress effectively. Sir's doubt clearing sessions were invaluable during my preparation. Highly recommend!",
+    name: "Sunil Baniya",
+    role: "MBBS Student, NAIHS, TU",
+    image: "/testimonials/sunil.jpg",
+    content: "You are the source of inspiration for many of us.. you taught us not only the course content but the value of hardwork and dedication too.. blessed!! And umm... you're not that much old as you always used to tell us.. ❤️",
     rating: 5,
-    achievement: "IOM Medical Entrance Topper",
+    achievement: "MBBS, NAIHS, TU",
   },
   {
     id: 3,
-    name: "Anita Gurung",
-    role: "BSc Graduate",
+    name: "Esha Jangra",
+    role: "PhD, Botany",
     image: "/testimonials/student3.jpg",
-    content: "I joined AKM Biology classes during +2 and it was the best decision. The interactive classes and comprehensive notes made studying enjoyable and effective.",
+    content: "Thank you sir... Because of you I developed interest in botany and now received doctorate degree in Botany.. would like to express my deep gratitude to you... Whatever I am, it's because of my teacher and you played an important role in making me...",
     rating: 5,
-    achievement: "Gold Medalist in BSc Biology",
+    achievement: "Doctorate Degree in Botany",
   },
   {
     id: 4,
-    name: "Bikash Adhikari",
-    role: "Medical Aspirant",
-    image: "/testimonials/student4.jpg",
-    content: "From struggling in biology to scoring 95+ marks, my journey has been incredible. AKM Sir's dedication and personalized attention made all the difference.",
+    name: "Prajapati Anish",
+    role: "Biology Student",
+    image: "/testimonials/anish.jpg",
+    content: "One of the best teacher of Botany! Highly Recommended!",
     rating: 5,
-    achievement: "95% in +2 Biology",
+    achievement: "Highly Recommends AKM Biology",
+  },
+  {
+    id: 5,
+    name: "Ujjawal Shriwastav",
+    role: "DM Student (MBBS, MD)",
+    image: "/testimonials/ujjwal.jpg",
+    content: "I still vividly remember your glycolysis lecture back in 2011 at NAME. The clarity with which you explained the concepts left a lasting impact—I carried that understanding throughout my MBBS and MD. Now, as I pursue my DM, I can still recall your voice and teaching. You remain one of the finest educators I've had the privilege to learn from.",
+    rating: 5,
+    achievement: "Pursuing DM after MBBS & MD",
+  },
+  {
+    id: 6,
+    name: "Akash Raut",
+    role: "MBBS, IOM, TU",
+    image: "/testimonials/akash.jpg",
+    content: "He is the best ❤️❤️❤️",
+    rating: 5,
+    achievement: "MBBS, IOM | Akash Biology Youtube Channel",
+  },
+  {
+    id: 7,
+    name: "Suman Yadav",
+    role: "Medical Aspirant",
+    image: "/testimonials/student7.jpg",
+    content: "God level 🔥🔥🔥. Thanks for making my botany ❤️❤️❤️. Your aura is beyond anyone in this medicine entrance market.",
+    rating: 5,
+    achievement: "Medicine Entrance Aspirant",
+  },
+  {
+    id: 8,
+    name: "Su-Man Gautam",
+    role: "Biology Student",
+    image: "/testimonials/student8.jpg",
+    content: "You're the reason I fell in love with botany. ❤️",
+    rating: 5,
+    achievement: "Botany Enthusiast",
+  },
+  {
+    id: 9,
+    name: "Himal Birajii",
+    role: "Biology Student",
+    image: "/testimonials/student10.jpg",
+    content: "If anyone thinks botany is hard just watch his lecture.. 🙏🏻❤️",
+    rating: 5,
+    achievement: "Botany Made Easy",
   },
 ];
 
@@ -334,7 +379,23 @@ export default function Testimonials() {
             <div className="flex flex-col md:flex-row gap-8 items-center md:items-start">
               {/* Avatar */}
               <div className="flex-shrink-0">
-                <div className="w-24 h-24 rounded-full bg-emerald-100 flex items-center justify-center text-3xl font-bold text-emerald-600">
+                {testimonials[activeIndex].image ? (
+                  <img
+                    src={testimonials[activeIndex].image}
+                    alt={testimonials[activeIndex].name}
+                    className="w-24 h-24 rounded-full object-cover"
+                    onError={(e) => {
+                      const target = e.currentTarget;
+                      target.style.display = "none";
+                      const fallback = target.nextElementSibling as HTMLElement;
+                      if (fallback) fallback.style.display = "flex";
+                    }}
+                  />
+                ) : null}
+                <div
+                  className="w-24 h-24 rounded-full bg-emerald-100 items-center justify-center text-3xl font-bold text-emerald-600"
+                  style={{ display: testimonials[activeIndex].image ? "none" : "flex" }}
+                >
                   {testimonials[activeIndex].name.charAt(0)}
                 </div>
               </div>
