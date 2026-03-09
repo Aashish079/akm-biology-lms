@@ -73,11 +73,11 @@ const testimonials = [
   {
     id: 4,
     name: "Prajapati Anish",
-    role: "Biology Student",
+    role: "RANK-1, MBBS, IOM, TU",
     image: "/testimonials/anish.jpg",
     content: "One of the best teacher of Botany! Highly Recommended!",
     rating: 5,
-    achievement: "Highly Recommends AKM Biology",
+    achievement: "RANK-1, MBBS, CEE-UG",
   },
   {
     id: 5,
