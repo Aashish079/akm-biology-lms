@@ -381,7 +381,7 @@ export default function CoursePage() {
                         className="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-md bg-black/55 hover:bg-black/70 text-white text-xs font-medium backdrop-blur-sm transition-colors"
                         title={isPlayerFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
                       >
-                        {isPlayerFullscreen ? 'Exit Fullscreen' : 'Fullscreen'}
+                        {isPlayerFullscreen ? 'Exit Fullscreen' : 'Go Fullscreen'}
                       </button>
                       {/* Floating watermark */}
                       <div
