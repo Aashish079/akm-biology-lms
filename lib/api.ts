@@ -288,6 +288,44 @@ export const changePassword = async (oldPassword: string, newPassword: string): 
   return response.json();
 };
 
+export const forgotPassword = async (email: string): Promise<{ message: string }> => {
+  const response = await fetch(`${API_URL}/api/v1/auth/forgot-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ email }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Failed to send reset OTP' }));
+    throw new Error(error.detail || 'Failed to send reset OTP');
+  }
+
+  return response.json();
+};
+
+export const resetPassword = async (email: string, otp: string, newPassword: string): Promise<{ message: string }> => {
+  const response = await fetch(`${API_URL}/api/v1/auth/reset-password`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      email,
+      otp,
+      new_password: newPassword,
+    }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Password reset failed' }));
+    throw new Error(error.detail || 'Password reset failed');
+  }
+
+  return response.json();
+};
+
 export const getCurrentUser = (): Promise<{ message: string; data: UserInfo }> =>
   apiClient('/auth/me');
 
