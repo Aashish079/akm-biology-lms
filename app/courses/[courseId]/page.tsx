@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
@@ -25,6 +25,8 @@ export default function CoursePage() {
   const [error, setError] = useState('');
   const [viewingResource, setViewingResource] = useState<LessonResource | null>(null);
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
+  const playerContainerRef = useRef<HTMLDivElement | null>(null);
+  const [isPlayerFullscreen, setIsPlayerFullscreen] = useState(false);
 
   useEffect(() => {
     fetchData();
@@ -73,6 +75,32 @@ export default function CoursePage() {
   };
 
   const closeResourceViewer = useCallback(() => setViewingResource(null), []);
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      const fullscreenElement = document.fullscreenElement;
+      setIsPlayerFullscreen(fullscreenElement === playerContainerRef.current);
+    };
+
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  const togglePlayerFullscreen = async () => {
+    const container = playerContainerRef.current;
+    if (!container) return;
+
+    try {
+      if (document.fullscreenElement === container) {
+        await document.exitFullscreen();
+        return;
+      }
+
+      await container.requestFullscreen();
+    } catch {
+      setError('Fullscreen is not available in this browser.');
+    }
+  };
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -340,13 +368,21 @@ export default function CoursePage() {
                     )}
 
                     {/* Player */}
-                    <div className="aspect-video bg-black relative">
+                    <div ref={playerContainerRef} className="aspect-video bg-black relative">
                       <iframe
                         src={getBunnyEmbedUrl(selectedLesson.videos[selectedVideoIndex].video_id)}
                         className="w-full h-full"
                         allowFullScreen
                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       />
+                      <button
+                        type="button"
+                        onClick={togglePlayerFullscreen}
+                        className="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-md bg-black/55 hover:bg-black/70 text-white text-xs font-medium backdrop-blur-sm transition-colors"
+                        title={isPlayerFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+                      >
+                        {isPlayerFullscreen ? 'Exit Fullscreen' : 'Go Fullscreen'}
+                      </button>
                       {/* Floating watermark */}
                       <div
                         className="absolute pointer-events-none"
