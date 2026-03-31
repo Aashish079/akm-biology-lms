@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getStoredToken, getStoredUser } from '@/lib/auth';
-import { UserInfo } from '@/lib/api';
+import { getStoredToken, getStoredUser, clearAuthData } from '@/lib/auth';
+import { getDeviceId, UserInfo } from '@/lib/api';
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -25,6 +27,45 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
 
     setUser(storedUser);
     setIsLoading(false);
+
+    // Open SSE stream to receive real-time session invalidation
+    const controller = new AbortController();
+    let active = true;
+
+    (async () => {
+      try {
+        const res = await fetch(`${API_URL}/api/v1/auth/session-stream`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'X-Device-ID': getDeviceId(),
+          },
+          signal: controller.signal,
+        });
+
+        if (!res.ok || !res.body) return;
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+
+        while (active) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          const text = decoder.decode(value);
+          if (text.includes('session_invalidated')) {
+            clearAuthData();
+            router.replace('/login?reason=kicked');
+            break;
+          }
+        }
+      } catch {
+        // Ignore AbortError on unmount
+      }
+    })();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
   }, [router]);
 
   if (isLoading) {
