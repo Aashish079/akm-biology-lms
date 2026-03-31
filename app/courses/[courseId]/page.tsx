@@ -26,6 +26,7 @@ export default function CoursePage() {
   const [viewingResource, setViewingResource] = useState<LessonResource | null>(null);
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [isPlayerFullscreen, setIsPlayerFullscreen] = useState(false);
 
   useEffect(() => {
@@ -78,27 +79,65 @@ export default function CoursePage() {
 
   useEffect(() => {
     const onFullscreenChange = () => {
-      const fullscreenElement = document.fullscreenElement;
-      setIsPlayerFullscreen(fullscreenElement === playerContainerRef.current);
+      const fullscreenElement =
+        document.fullscreenElement ||
+        (document as any).webkitFullscreenElement ||
+        (document as any).mozFullScreenElement;
+      setIsPlayerFullscreen(
+        fullscreenElement === playerContainerRef.current ||
+        fullscreenElement === iframeRef.current,
+      );
     };
 
     document.addEventListener('fullscreenchange', onFullscreenChange);
-    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+    document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+    document.addEventListener('mozfullscreenchange', onFullscreenChange);
+    return () => {
+      document.removeEventListener('fullscreenchange', onFullscreenChange);
+      document.removeEventListener('webkitfullscreenchange', onFullscreenChange);
+      document.removeEventListener('mozfullscreenchange', onFullscreenChange);
+    };
   }, []);
 
   const togglePlayerFullscreen = async () => {
     const container = playerContainerRef.current;
+    const iframe = iframeRef.current;
     if (!container) return;
 
-    try {
-      if (document.fullscreenElement === container) {
-        await document.exitFullscreen();
-        return;
-      }
+    // Exit fullscreen
+    const exitFs =
+      document.exitFullscreen?.bind(document) ||
+      (document as any).webkitExitFullscreen?.bind(document) ||
+      (document as any).mozCancelFullScreen?.bind(document) ||
+      (document as any).msExitFullscreen?.bind(document);
 
-      await container.requestFullscreen();
-    } catch {
-      setError('Fullscreen is not available in this browser.');
+    const fullscreenEl =
+      document.fullscreenElement ||
+      (document as any).webkitFullscreenElement ||
+      (document as any).mozFullScreenElement;
+
+    if (fullscreenEl) {
+      exitFs?.();
+      return;
+    }
+
+    // Request fullscreen — try container first, then iframe (iOS Safari)
+    const requestFs =
+      container.requestFullscreen?.bind(container) ||
+      (container as any).webkitRequestFullscreen?.bind(container) ||
+      (container as any).mozRequestFullScreen?.bind(container) ||
+      (container as any).msRequestFullscreen?.bind(container);
+
+    if (requestFs) {
+      try { await requestFs(); return; } catch { /* fall through to iframe */ }
+    }
+
+    // iOS Safari: fullscreen must be requested on the iframe/video element
+    if (iframe) {
+      const iframeFs =
+        (iframe as any).webkitRequestFullscreen?.bind(iframe) ||
+        (iframe as any).mozRequestFullScreen?.bind(iframe);
+      try { iframeFs?.(); } catch { /* unsupported */ }
     }
   };
 
@@ -370,6 +409,7 @@ export default function CoursePage() {
                     {/* Player */}
                     <div ref={playerContainerRef} className="aspect-video bg-black relative">
                       <iframe
+                        ref={iframeRef}
                         src={getBunnyEmbedUrl(selectedLesson.videos[selectedVideoIndex].video_id)}
                         className="w-full h-full"
                         allowFullScreen
