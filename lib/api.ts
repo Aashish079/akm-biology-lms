@@ -24,6 +24,7 @@ export async function apiClient<T = unknown>(endpoint: string, options: ApiOptio
     headers: {
       'Content-Type': 'application/json',
       ...(!skipAuth && token && { Authorization: `Bearer ${token}` }),
+      ...(!skipAuth && { 'X-Device-ID': getDeviceId() }),
       ...fetchOptions.headers,
     },
   });
