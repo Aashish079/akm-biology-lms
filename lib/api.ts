@@ -191,6 +191,34 @@ export const login = async (email: string, password: string): Promise<{ access_t
   };
 };
 
+export const clearSessionAndLogin = async (
+  email: string,
+  password: string
+): Promise<{ access_token: string; user: UserInfo }> => {
+  const response = await fetch(`${API_URL}/api/v1/auth/clear-session`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Device-Id': getDeviceId(),
+      'User-Agent': typeof navigator !== 'undefined' ? navigator.userAgent : 'node',
+    },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ detail: 'Failed to clear session' }));
+    throw new Error(error.detail || 'Failed to clear session');
+  }
+
+  const result: { data: LoginResponse } = await response.json();
+
+  if (!result.data || !result.data.user) {
+    throw new Error('User info not found in response');
+  }
+
+  return { access_token: result.data.access_token, user: result.data.user };
+};
+
 export const register = async (
   email: string,
   password: string,
