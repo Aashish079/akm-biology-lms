@@ -3,7 +3,7 @@
 import { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { login } from "@/lib/api";
+import { login, clearSessionAndLogin } from "@/lib/api";
 import { setAuthData } from "@/lib/auth";
 
 function LoginPageContent() {
@@ -14,6 +14,8 @@ function LoginPageContent() {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [showClearSession, setShowClearSession] = useState(false);
+  const [isClearingSession, setIsClearingSession] = useState(false);
   const resetSuccess = searchParams.get("reset") === "success";
   const resetMessage = searchParams.get("message") || "Password reset successfully. Please sign in.";
 
@@ -31,9 +33,27 @@ function LoginPageContent() {
       // Redirect to dashboard
       router.push("/dashboard");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "An error occurred");
+      const message = err instanceof Error ? err.message : "An error occurred";
+      setError(message);
+      if (message === "Device limit reached. Please logout from other devices.") {
+        setShowClearSession(true);
+      }
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleClearSession = async () => {
+    setError("");
+    setIsClearingSession(true);
+    try {
+      const { access_token, user } = await clearSessionAndLogin(email, password);
+      setAuthData(access_token, user);
+      router.push("/dashboard");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "An error occurred");
+    } finally {
+      setIsClearingSession(false);
     }
   };
 
@@ -195,6 +215,28 @@ function LoginPageContent() {
                 "Sign In"
               )}
             </button>
+
+            {/* Clear Session Button — shown only on device limit error */}
+            {showClearSession && (
+              <button
+                type="button"
+                onClick={handleClearSession}
+                disabled={isClearingSession}
+                className="w-full bg-white text-red-600 border-2 border-red-300 py-3 px-4 rounded-xl font-semibold hover:bg-red-50 hover:border-red-400 focus:ring-4 focus:ring-red-500/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isClearingSession ? (
+                  <span className="flex items-center justify-center gap-2">
+                    <svg className="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                    </svg>
+                    Clearing session...
+                  </span>
+                ) : (
+                  "Clear Session & Sign In"
+                )}
+              </button>
+            )}
           </form>
 
           {/* Divider */}
