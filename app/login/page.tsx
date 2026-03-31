@@ -18,6 +18,7 @@ function LoginPageContent() {
   const [isClearingSession, setIsClearingSession] = useState(false);
   const resetSuccess = searchParams.get("reset") === "success";
   const resetMessage = searchParams.get("message") || "Password reset successfully. Please sign in.";
+  const wasKicked = searchParams.get("reason") === "kicked";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +84,12 @@ function LoginPageContent() {
             {resetSuccess && (
               <div className="bg-emerald-50 border border-emerald-200 text-emerald-700 px-4 py-3 rounded-xl text-sm">
                 {resetMessage}
+              </div>
+            )}
+
+            {wasKicked && (
+              <div className="bg-amber-50 border border-amber-200 text-amber-700 px-4 py-3 rounded-xl text-sm">
+                Your session was ended because you signed in on another device.
               </div>
             )}
 
