@@ -199,7 +199,7 @@ export default function CoursePage() {
 
         <div className="flex flex-col lg:flex-row">
           {/* Sidebar */}
-          <aside className="w-full lg:w-80 bg-white border-r border-gray-200 lg:min-h-[calc(100vh-73px)] overflow-y-auto">
+          <aside className="order-2 lg:order-1 w-full lg:w-80 bg-white border-r border-gray-200 lg:min-h-[calc(100vh-73px)] overflow-y-auto">
             <div className="p-4">
               <h2 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
                 Course Content
@@ -337,7 +337,7 @@ export default function CoursePage() {
           </aside>
 
           {/* Main Content */}
-          <main className="flex-1 p-4 sm:p-6">
+          <main className="order-1 lg:order-2 flex-1 p-4 sm:p-6">
             {selectedLesson ? (
               <div className="max-w-4xl mx-auto space-y-6">
 
