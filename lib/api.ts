@@ -414,3 +414,91 @@ export const getStaticUrl = (path: string): string => {
   }
   return `${API_URL}/api/v1/static/${path}`;
 };
+
+// Tests
+export interface TestOption {
+  id: string;
+  option_text: string;
+  sort_order: number;
+}
+
+export interface TestQuestion {
+  id: string;
+  question_text: string;
+  marks: number;
+  is_multiple_choice: boolean;
+  difficulty_level: string | null;
+  options: TestOption[];
+  sort_order: number;
+}
+
+export interface MCQTest {
+  id: string;
+  name: string;
+  description: string | null;
+  full_marks: number;
+  pass_marks: number;
+  no_of_questions: number;
+  time_minutes: number;
+  is_active: boolean;
+  is_published: boolean;
+  current_questions_count: number;
+  created_at: string;
+}
+
+export interface MCQTestDetail extends MCQTest {
+  questions: TestQuestion[];
+}
+
+export interface TestAttemptAnswer {
+  question_id: string;
+  is_correct: boolean;
+  marks_awarded: number;
+  selected_option_ids: string;
+  correct_option_ids: string;
+}
+
+export interface TestAttemptResult {
+  id: string;
+  test_id: string;
+  test_name: string;
+  marks_obtained: number;
+  percentage: number;
+  is_passed: boolean;
+  correct_answers: number;
+  wrong_answers: number;
+  questions_attempted: number;
+  total_questions: number;
+  time_taken_seconds: number;
+  answers: TestAttemptAnswer[];
+}
+
+export interface TestsListResponse {
+  message: string;
+  data: { tests: MCQTest[]; pagination: Pagination };
+}
+
+export interface TestDetailResponse {
+  message: string;
+  data: MCQTestDetail;
+}
+
+export interface TestSubmitResponse {
+  message: string;
+  data: TestAttemptResult;
+}
+
+export const getAvailableTests = (): Promise<TestsListResponse> =>
+  apiClient('/tests?page=1&page_size=100');
+
+export const getTestForStudent = (id: string): Promise<TestDetailResponse> =>
+  apiClient(`/tests/${id}`);
+
+export const submitTest = (
+  testId: string,
+  answers: { question_id: string; selected_option_ids: string[] }[]
+): Promise<TestSubmitResponse> =>
+  apiClient(`/tests/${testId}/submit`, {
+    method: 'POST',
+    body: JSON.stringify({ answers }),
+  });
