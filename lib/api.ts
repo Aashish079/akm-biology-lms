@@ -458,6 +458,44 @@ export interface TestAttemptAnswer {
   correct_option_ids: string;
 }
 
+export interface ReviewOption {
+  id: string;
+  option_text: string;
+  is_correct: boolean;
+  was_selected: boolean;
+  sort_order: number;
+}
+
+export interface ReviewQuestion {
+  question_id: string;
+  question_text: string;
+  hint: string | null;
+  is_correct: boolean;
+  marks: number;
+  marks_awarded: number;
+  options: ReviewOption[];
+}
+
+export interface TestAttemptReview {
+  attempt_id: string;
+  test_id: string;
+  test_name: string;
+  marks_obtained: number;
+  percentage: number;
+  is_passed: boolean;
+  correct_answers: number;
+  wrong_answers: number;
+  questions_attempted: number;
+  total_questions: number;
+  time_taken_seconds: number | null;
+  questions: ReviewQuestion[];
+}
+
+export interface TestAttemptReviewResponse {
+  message: string;
+  data: TestAttemptReview;
+}
+
 export interface TestAttemptResult {
   id: string;
   test_id: string;
@@ -502,3 +540,9 @@ export const submitTest = (
     method: 'POST',
     body: JSON.stringify({ answers }),
   });
+
+export const getTestAttemptReview = (
+  testId: string,
+  attemptId: string
+): Promise<TestAttemptReviewResponse> =>
+  apiClient(`/tests/${testId}/attempts/${attemptId}/review`);
