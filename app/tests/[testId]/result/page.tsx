@@ -88,15 +88,26 @@ export default function TestResultPage() {
 
           {/* Actions */}
           <div className="flex flex-col gap-3">
-            <Link
-              href={`/tests/${testId}/review?attemptId=${result.id}`}
-              className="w-full py-3 text-center bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors text-sm flex items-center justify-center gap-2"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-              </svg>
-              Review Answers
-            </Link>
+            <div className="flex gap-3">
+              <Link
+                href={`/tests/${testId}/review?attemptId=${result.id}`}
+                className="flex-1 py-3 text-center bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors text-sm flex items-center justify-center gap-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                </svg>
+                Review Answers
+              </Link>
+              <Link
+                href={`/tests/${testId}/leaderboard`}
+                className="flex-1 py-3 text-center bg-violet-600 text-white rounded-xl font-medium hover:bg-violet-700 transition-colors text-sm flex items-center justify-center gap-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                Leaderboard
+              </Link>
+            </div>
             <div className="flex gap-3">
               <Link href="/tests" className="flex-1 py-3 text-center bg-white border border-gray-200 text-gray-700 rounded-xl font-medium hover:border-emerald-300 hover:text-emerald-700 transition-colors text-sm">
                 All Tests

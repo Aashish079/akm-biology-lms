@@ -546,3 +546,31 @@ export const getTestAttemptReview = (
   attemptId: string
 ): Promise<TestAttemptReviewResponse> =>
   apiClient(`/tests/${testId}/attempts/${attemptId}/review`);
+
+export interface LeaderboardEntry {
+  rank: number;
+  user_id: string;
+  user_name: string;
+  marks_obtained: number;
+  percentage: number;
+  time_taken_seconds: number | null;
+  submitted_at: string | null;
+  is_passed: boolean;
+}
+
+export interface Leaderboard {
+  test_id: string;
+  test_name: string;
+  full_marks: number;
+  pass_marks: number;
+  total_participants: number;
+  entries: LeaderboardEntry[];
+}
+
+export interface LeaderboardResponse {
+  message: string;
+  data: Leaderboard;
+}
+
+export const getTestLeaderboard = (testId: string, limit = 100): Promise<LeaderboardResponse> =>
+  apiClient(`/tests/${testId}/leaderboard?limit=${limit}`);
