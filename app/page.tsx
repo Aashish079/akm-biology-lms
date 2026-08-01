@@ -21,9 +21,9 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <CourseCarousel />
         <About />
         <Features />
-        <CourseCarousel />
         <Publication />
         <Testimonials />
         <Contact />
