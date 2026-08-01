@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Navbar, Hero, About, Features, Publication, Testimonials, Contact, Footer } from "./components";
+import { Navbar, Hero, About, Features, CourseCarousel, Publication, Testimonials, Contact, Footer } from "./components";
 import { getStoredToken } from '@/lib/auth';
 
 export default function Home() {
@@ -23,6 +23,7 @@ export default function Home() {
         <Hero />
         <About />
         <Features />
+        <CourseCarousel />
         <Publication />
         <Testimonials />
         <Contact />
