@@ -88,8 +88,9 @@ export interface CoursesResponse {
 export interface LessonVideo {
   id: string;
   title: string | null;
-  video_id: string;
   created_at: string;
+  // No video_id: the Bunny GUID is a permanent public identifier and the API no
+  // longer sends it to students. Use getPlaybackUrl(video.id) to play.
 }
 
 export interface LessonResource {
@@ -302,6 +303,8 @@ export const changePassword = async (oldPassword: string, newPassword: string): 
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${typeof window !== 'undefined' ? localStorage.getItem('access_token') : ''}`,
+      // Bypasses apiClient, so the device header has to be set explicitly.
+      'X-Device-ID': getDeviceId(),
     },
     body: JSON.stringify({
       old_password: oldPassword,
@@ -384,6 +387,9 @@ export const createEnrollment = async (courseId: string, paymentProof: File): Pr
     method: 'POST',
     headers: {
       ...(token && { Authorization: `Bearer ${token}` }),
+      // Bypasses apiClient (multipart body), so set the device header explicitly.
+      // Content-Type is deliberately omitted so fetch sets the FormData boundary.
+      'X-Device-ID': getDeviceId(),
     },
     body: formData,
   });
@@ -396,10 +402,31 @@ export const createEnrollment = async (courseId: string, paymentProof: File): Pr
   return response.json();
 };
 
-// Bunny.net video embed URL helper
-export const getBunnyEmbedUrl = (videoId: string): string => {
-  const libraryId = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID || '';
-  return `https://iframe.mediadelivery.net/embed/${libraryId}/${videoId}`;
+export interface PlaybackUrl {
+  url: string;
+  expires_at: number;   // unix seconds
+  ttl_seconds: number;
+}
+
+/**
+ * Fetch a short-lived signed Bunny embed URL for one video.
+ *
+ * Replaces the old getBunnyEmbedUrl, which built an unsigned, never-expiring URL
+ * on the client from a publicly-inlined library ID — anyone who read it out of
+ * the DOM could play or download the video forever, from anywhere.
+ *
+ * Signing happens server-side, so the library ID no longer ships to the browser.
+ * Call this at play time only, and never cache or persist the result: for its
+ * lifetime the URL is a bearer credential.
+ *
+ * `lessonVideoId` is LessonVideo.id (our UUID), not the Bunny GUID.
+ */
+export const getPlaybackUrl = async (lessonVideoId: string): Promise<PlaybackUrl> => {
+  const res = await apiClient<{ message: string; data: PlaybackUrl }>(
+    `/lessons/videos/${lessonVideoId}/playback`,
+    { method: 'POST' }
+  );
+  return res.data;
 };
 
 // Static file URL helper

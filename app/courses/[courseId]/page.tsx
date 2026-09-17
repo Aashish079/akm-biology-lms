@@ -4,8 +4,9 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
-import { getCourses, getLessons, Course, Lesson, LessonResource, getBunnyEmbedUrl, getStaticUrl } from '@/lib/api';
+import { getCourses, getLessons, Course, Lesson, LessonResource, getStaticUrl } from '@/lib/api';
 import { getStoredUser } from '@/lib/auth';
+import { SignedVideoPlayer } from './SignedVideoPlayer';
 
 export default function CoursePage() {
   const params = useParams();
@@ -26,7 +27,6 @@ export default function CoursePage() {
   const [viewingResource, setViewingResource] = useState<LessonResource | null>(null);
   const [expandedTopics, setExpandedTopics] = useState<Set<string>>(new Set());
   const playerContainerRef = useRef<HTMLDivElement | null>(null);
-  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const [isPlayerFullscreen, setIsPlayerFullscreen] = useState(false);
 
   useEffect(() => {
@@ -83,9 +83,12 @@ export default function CoursePage() {
         document.fullscreenElement ||
         (document as any).webkitFullscreenElement ||
         (document as any).mozFullScreenElement;
+      // The iframe now lives inside SignedVideoPlayer, so match the container or
+      // anything within it rather than holding a ref to the iframe directly.
       setIsPlayerFullscreen(
-        fullscreenElement === playerContainerRef.current ||
-        fullscreenElement === iframeRef.current,
+        !!fullscreenElement &&
+        (fullscreenElement === playerContainerRef.current ||
+          playerContainerRef.current?.contains(fullscreenElement as Node) === true),
       );
     };
 
@@ -101,8 +104,10 @@ export default function CoursePage() {
 
   const togglePlayerFullscreen = async () => {
     const container = playerContainerRef.current;
-    const iframe = iframeRef.current;
     if (!container) return;
+    // Queried at call time: the iframe is rendered by SignedVideoPlayer and only
+    // exists once the student has pressed Play.
+    const iframe = container.querySelector('iframe');
 
     // Exit fullscreen
     const exitFs =
@@ -407,40 +412,13 @@ export default function CoursePage() {
                     )}
 
                     {/* Player */}
-                    <div ref={playerContainerRef} className="aspect-video bg-black relative">
-                      <iframe
-                        ref={iframeRef}
-                        src={getBunnyEmbedUrl(selectedLesson.videos[selectedVideoIndex].video_id)}
-                        className="w-full h-full"
-                        allowFullScreen
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    <div ref={playerContainerRef}>
+                      <SignedVideoPlayer
+                        lessonVideoId={selectedLesson.videos[selectedVideoIndex].id}
+                        watermarkLines={watermarkLines}
+                        isFullscreen={isPlayerFullscreen}
+                        onToggleFullscreen={togglePlayerFullscreen}
                       />
-                      <button
-                        type="button"
-                        onClick={togglePlayerFullscreen}
-                        className="absolute top-3 right-3 z-20 px-3 py-1.5 rounded-md bg-black/55 hover:bg-black/70 text-white text-xs font-medium backdrop-blur-sm transition-colors"
-                        title={isPlayerFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-                      >
-                        {isPlayerFullscreen ? 'Exit Fullscreen' : 'Go Fullscreen'}
-                      </button>
-                      {/* Floating watermark */}
-                      <div
-                        className="absolute pointer-events-none"
-                        style={{
-                          zIndex: 10,
-                          color: 'rgba(255, 255, 255, 0.15)',
-                          fontSize: '12px',
-                          fontWeight: 600,
-                          userSelect: 'none',
-                          letterSpacing: '0.5px',
-                          animation: 'watermark-drift 30s ease-in-out infinite',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          lineHeight: '1.6',
-                        }}
-                      >
-                        {watermarkLines.map((line, i) => <span key={i}>{line}</span>)}
-                      </div>
                     </div>
 
                     {/* Video title (single-video case) */}
