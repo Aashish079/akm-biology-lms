@@ -363,7 +363,7 @@ export const getCurrentUser = (): Promise<{ message: string; data: UserInfo }> =
 
 // Courses API
 export const getCourses = (skip: number = 0, limit: number = 100): Promise<CoursesResponse> =>
-  apiClient(`/courses?skip=${skip}&limit=${limit}`);
+  apiClient(`/courses/?skip=${skip}&limit=${limit}`);
 
 // Lessons API
 export const getLessons = (courseId: string, page: number = 1, limit: number = 100): Promise<LessonsResponse> =>

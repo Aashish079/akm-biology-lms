@@ -34,6 +34,10 @@ export const metadata: Metadata = {
   },
 };
 
+// Without this, Next prerenders the page at build time and freezes whatever
+// the API returned then (often nothing -> "Coming Soon"). Refetch every minute.
+export const revalidate = 60;
+
 export default async function CoursesPage() {
   let courses: Course[] = [];
   try {
