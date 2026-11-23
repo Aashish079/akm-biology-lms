@@ -4,6 +4,7 @@ export { default as About } from "./About";
 export { default as Features } from "./Features";
 export { default as CourseCarousel } from "./CourseCarousel";
 export { default as CourseCard } from "./CourseCard";
+export { default as Achievements } from "./Achievements";
 export { default as Publication } from "./Publication";
 export { default as Testimonials } from "./Testimonials";
 export { default as Contact } from "./Contact";

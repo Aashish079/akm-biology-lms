@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import VideoThumbnail from "../components/VideoThumbnail";
 import CourseCard from "../components/CourseCard";
+import Achievements from "../components/Achievements";
 import { getCourses, type Course } from "@/lib/api";
 
 export const metadata: Metadata = {
@@ -154,6 +155,9 @@ export default async function CoursesPage() {
             </div>
           </div>
         )}
+
+        {/* CEE 2083 Achievements */}
+        <Achievements className="z-10" />
 
         {/* Free Content Section */}
         <div className="relative z-10 w-full max-w-6xl mx-auto mt-20 pb-20">
