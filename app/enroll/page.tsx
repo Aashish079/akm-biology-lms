@@ -162,7 +162,7 @@ function EnrollPageContent() {
                       <div className="w-6 h-6 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-medium">
                         1
                       </div>
-                      <p>Make payment of <strong>Rs. {course.price}</strong> via eSewa or Bank Transfer</p>
+                      <p>Make payment of <strong>Rs. {course.price}</strong> by scanning the Fonepay QR below</p>
                     </div>
                     <div className="flex items-start gap-3">
                       <div className="w-6 h-6 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-medium">
@@ -179,36 +179,23 @@ function EnrollPageContent() {
                   </div>
 
                   {/* Payment Details */}
-                  <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {/* eSewa QR */}
-                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-emerald-100">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
-                        Pay via eSewa
-                      </h3>
-                      <div className="relative aspect-square w-full max-w-[280px] mx-auto bg-white rounded-lg shadow-sm overflow-hidden">
-                        <Image
-                          src="/EsewaQR.jpg"
-                          alt="eSewa QR Code for Payment"
-                          fill
-                          className="object-contain p-2"
-                          priority
-                        />
-                      </div>
+                  <div className="mt-6 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-5 sm:p-6 border border-emerald-100">
+                    <div className="mx-auto w-full max-w-sm bg-white rounded-xl shadow-sm border border-gray-100 p-3">
+                      <Image
+                        src="/Fonepay_AKMBio.jpeg"
+                        alt="Fonepay QR code for A.K.M. Biology Class"
+                        width={1071}
+                        height={840}
+                        className="w-full h-auto rounded-lg"
+                        priority
+                      />
                     </div>
-                    {/* Bank Transfer QR */}
-                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
-                      <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
-                        Pay via Bank Transfer
-                      </h3>
-                      <div className="relative aspect-square w-full max-w-[280px] mx-auto bg-white rounded-lg shadow-sm overflow-hidden">
-                        <Image
-                          src="/BankTransferQR.jpg"
-                          alt="Bank Transfer QR Code for Payment"
-                          fill
-                          className="object-contain p-2"
-                          priority
-                        />
-                      </div>
+                    <div className="mt-4 text-center">
+                      <p className="text-sm text-gray-600">Amount to pay</p>
+                      <p className="text-2xl font-bold text-emerald-600">Rs. {course.price}</p>
+                      <p className="mt-2 text-sm text-gray-500">
+                        Scan with your mobile banking app or any Fonepay-supported wallet
+                      </p>
                     </div>
                   </div>
                 </div>

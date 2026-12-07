@@ -64,42 +64,21 @@ export default function PaymentsPage() {
           </div>
 
           <p className="text-gray-600 mb-8 pl-11">
-            Scan one of the QR codes below to complete your payment. You can pay
-            using <strong>eSewa</strong> or <strong>Bank Transfer</strong>.
+            Scan the <strong>Fonepay</strong> QR code below with your mobile
+            banking app or any Fonepay-supported wallet to complete your payment.
           </p>
 
-          {/* QR Codes Grid */}
-          <div className="grid md:grid-cols-2 gap-8 mb-8">
-            {/* eSewa QR */}
-            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-emerald-100">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
-                Pay via eSewa
-              </h3>
-              <div className="relative aspect-square w-full max-w-[280px] mx-auto bg-white rounded-lg shadow-sm overflow-hidden">
-                <Image
-                  src="/EsewaQR.jpg"
-                  alt="eSewa QR Code for Payment"
-                  fill
-                  className="object-contain p-2"
-                  priority
-                />
-              </div>
-            </div>
-
-            {/* Bank Transfer QR */}
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-100">
-              <h3 className="text-lg font-semibold text-gray-900 mb-4 text-center">
-                Pay via Bank Transfer
-              </h3>
-              <div className="relative aspect-square w-full max-w-[280px] mx-auto bg-white rounded-lg shadow-sm overflow-hidden">
-                <Image
-                  src="/BankTransferQR.jpg"
-                  alt="Bank Transfer QR Code for Payment"
-                  fill
-                  className="object-contain p-2"
-                  priority
-                />
-              </div>
+          {/* Fonepay QR */}
+          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-5 sm:p-8 border border-emerald-100 mb-8">
+            <div className="mx-auto w-full max-w-md bg-white rounded-xl shadow-sm border border-gray-100 p-3">
+              <Image
+                src="/Fonepay_AKMBio.jpeg"
+                alt="Fonepay QR code for A.K.M. Biology Class"
+                width={1071}
+                height={840}
+                className="w-full h-auto rounded-lg"
+                priority
+              />
             </div>
           </div>
 
