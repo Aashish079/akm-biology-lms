@@ -88,7 +88,7 @@ export default function TestsPage() {
                   </div>
                   <div className="flex gap-2">
                     <Link
-                      href={`/tests/${test.id}/leaderboard`}
+                      href={`/tests/leaderboard?id=${test.id}`}
                       className="flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gray-100 text-gray-600 rounded-xl font-medium hover:bg-gray-200 transition-colors text-sm flex-shrink-0"
                       title="View Leaderboard"
                     >
@@ -97,7 +97,7 @@ export default function TestsPage() {
                       </svg>
                     </Link>
                     <Link
-                      href={`/tests/${test.id}`}
+                      href={`/tests/take?id=${test.id}`}
                       className="flex-1 block text-center py-2.5 bg-emerald-600 text-white rounded-xl font-medium hover:bg-emerald-700 transition-colors text-sm"
                     >
                       Start Test

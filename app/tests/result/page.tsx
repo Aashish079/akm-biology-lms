@@ -1,14 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { TestAttemptResult } from '@/lib/api';
 
-export default function TestResultPage() {
-  const params = useParams();
-  const testId = params.testId as string;
+function TestResultPageContent() {
+  const searchParams = useSearchParams();
+  const testId = searchParams.get('id') ?? '';
   const [result, setResult] = useState<TestAttemptResult | null>(null);
 
   useEffect(() => {
@@ -90,7 +90,7 @@ export default function TestResultPage() {
           <div className="flex flex-col gap-3">
             <div className="flex gap-3">
               <Link
-                href={`/tests/${testId}/review?attemptId=${result.id}`}
+                href={`/tests/review?id=${testId}&attemptId=${result.id}`}
                 className="flex-1 py-3 text-center bg-blue-600 text-white rounded-xl font-medium hover:bg-blue-700 transition-colors text-sm flex items-center justify-center gap-2"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -99,7 +99,7 @@ export default function TestResultPage() {
                 Review Answers
               </Link>
               <Link
-                href={`/tests/${testId}/leaderboard`}
+                href={`/tests/leaderboard?id=${testId}`}
                 className="flex-1 py-3 text-center bg-violet-600 text-white rounded-xl font-medium hover:bg-violet-700 transition-colors text-sm flex items-center justify-center gap-2"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -120,5 +120,13 @@ export default function TestResultPage() {
         </main>
       </div>
     </ProtectedRoute>
+  );
+}
+
+export default function TestResultPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50" />}>
+      <TestResultPageContent />
+    </Suspense>
   );
 }

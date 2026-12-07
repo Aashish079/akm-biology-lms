@@ -38,7 +38,7 @@ export default function CourseCard({ course, className = "" }: CourseCardProps) 
           Rs. {course.price.toLocaleString()}
         </span>
         <Link
-          href={authed ? `/enroll/${course.id}` : "/login"}
+          href={authed ? `/enroll?id=${course.id}` : "/login"}
           className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 transition-colors"
         >
           Enroll Now

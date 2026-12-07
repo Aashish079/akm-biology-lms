@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getTestAttemptReview, TestAttemptReview, ReviewQuestion } from '@/lib/api';
@@ -112,10 +112,9 @@ function QuestionCard({ q, index }: { q: ReviewQuestion; index: number }) {
   );
 }
 
-export default function TestReviewPage() {
-  const params = useParams();
+function TestReviewPageContent() {
   const searchParams = useSearchParams();
-  const testId = params.testId as string;
+  const testId = searchParams.get('id') ?? '';
   const attemptId = searchParams.get('attemptId');
 
   const [review, setReview] = useState<TestAttemptReview | null>(null);
@@ -154,7 +153,7 @@ export default function TestReviewPage() {
         <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50 flex items-center justify-center px-4">
           <div className="bg-white rounded-2xl shadow-xl p-8 max-w-sm w-full text-center">
             <p className="text-red-500 mb-4">{error || 'Review not available.'}</p>
-            <Link href={`/tests/${testId}/result`} className="text-emerald-600 hover:underline text-sm">Back to Result</Link>
+            <Link href={`/tests/result?id=${testId}`} className="text-emerald-600 hover:underline text-sm">Back to Result</Link>
           </div>
         </div>
       </ProtectedRoute>
@@ -175,7 +174,7 @@ export default function TestReviewPage() {
       <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50">
         <header className="bg-white/80 backdrop-blur border-b border-gray-200 sticky top-0 z-10">
           <div className="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-4">
-            <Link href={`/tests/${testId}/result`} className="text-gray-500 hover:text-emerald-600 transition-colors inline-flex items-center gap-2 text-sm flex-shrink-0">
+            <Link href={`/tests/result?id=${testId}`} className="text-gray-500 hover:text-emerald-600 transition-colors inline-flex items-center gap-2 text-sm flex-shrink-0">
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
@@ -238,5 +237,13 @@ export default function TestReviewPage() {
         </main>
       </div>
     </ProtectedRoute>
+  );
+}
+
+export default function TestReviewPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50" />}>
+      <TestReviewPageContent />
+    </Suspense>
   );
 }

@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import { Suspense, useEffect, useState, useCallback, useRef } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getTestForStudent, submitTest, MCQTestDetail, TestQuestion } from '@/lib/api';
 
-export default function TakeTestPage() {
-  const params = useParams();
+function TakeTestPageContent() {
+  const searchParams = useSearchParams();
   const router = useRouter();
-  const testId = params.testId as string;
+  const testId = searchParams.get('id') ?? '';
 
   const [test, setTest] = useState<MCQTestDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -51,7 +51,7 @@ export default function TakeTestPage() {
       }));
       const res = await submitTest(testId, payload);
       sessionStorage.setItem(`test_result_${testId}`, JSON.stringify(res.data));
-      router.replace(`/tests/${testId}/result`);
+      router.replace(`/tests/result?id=${testId}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Submission failed');
       hasAutoSubmitted.current = false;
@@ -265,5 +265,13 @@ export default function TakeTestPage() {
         </div>
       </div>
     </ProtectedRoute>
+  );
+}
+
+export default function TakeTestPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50" />}>
+      <TakeTestPageContent />
+    </Suspense>
   );
 }

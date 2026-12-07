@@ -197,7 +197,7 @@ export default function DashboardPage() {
                           )}
                           {course.enrollment.status === 'approved' ? (
                             <Link
-                              href={`/courses/${course.id}`}
+                              href={`/courses/view?id=${course.id}`}
                               className="block w-full text-center py-3 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition-colors"
                             >
                               Continue Learning
@@ -210,7 +210,7 @@ export default function DashboardPage() {
                                 </p>
                               )}
                               <Link
-                                href={`/enroll/${course.id}`}
+                                href={`/enroll?id=${course.id}`}
                                 className="block w-full text-center py-3 bg-gray-100 text-gray-700 font-medium rounded-xl hover:bg-gray-200 transition-colors"
                               >
                                 Re-apply
@@ -271,7 +271,7 @@ export default function DashboardPage() {
                             </span>
                           </div>
                           <Link
-                            href={`/enroll/${course.id}`}
+                            href={`/enroll?id=${course.id}`}
                             className="block w-full text-center py-3 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition-colors"
                           >
                             Enroll Now

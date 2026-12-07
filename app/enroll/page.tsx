@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useRouter, useParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getCourses, createEnrollment, Course } from '@/lib/api';
 
-export default function EnrollPage() {
+function EnrollPageContent() {
   const router = useRouter();
-  const params = useParams();
-  const courseId = params.courseId as string;
+  const searchParams = useSearchParams();
+  const courseId = searchParams.get('id') ?? '';
 
   const [course, setCourse] = useState<Course | null>(null);
   const [loading, setLoading] = useState(true);
@@ -290,5 +290,13 @@ export default function EnrollPage() {
         </main>
       </div>
     </ProtectedRoute>
+  );
+}
+
+export default function EnrollPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50" />}>
+      <EnrollPageContent />
+    </Suspense>
   );
 }

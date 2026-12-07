@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getTestLeaderboard, Leaderboard, LeaderboardEntry } from '@/lib/api';
@@ -45,9 +45,9 @@ function PodiumCard({ entry, position }: { entry: LeaderboardEntry; position: 1 
   );
 }
 
-export default function LeaderboardPage() {
-  const params = useParams();
-  const testId = params.testId as string;
+function LeaderboardPageContent() {
+  const searchParams = useSearchParams();
+  const testId = searchParams.get('id') ?? '';
 
   const [leaderboard, setLeaderboard] = useState<Leaderboard | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
@@ -182,5 +182,13 @@ export default function LeaderboardPage() {
         </main>
       </div>
     </ProtectedRoute>
+  );
+}
+
+export default function LeaderboardPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50" />}>
+      <LeaderboardPageContent />
+    </Suspense>
   );
 }

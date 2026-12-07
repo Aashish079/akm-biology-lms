@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { useParams } from 'next/navigation';
+import { Suspense, useEffect, useState, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import ProtectedRoute from '@/app/components/ProtectedRoute';
 import { getCourses, getLessons, Course, Lesson, LessonResource, getStaticUrl } from '@/lib/api';
 import { getStoredUser } from '@/lib/auth';
 import { SignedVideoPlayer } from './SignedVideoPlayer';
 
-export default function CoursePage() {
-  const params = useParams();
-  const courseId = params.courseId as string;
+function CoursePageContent() {
+  const searchParams = useSearchParams();
+  const courseId = searchParams.get('id') ?? '';
   const user = getStoredUser();
   const watermarkLines = [
     user?.full_name || 'User',
@@ -588,5 +588,13 @@ export default function CoursePage() {
         </div>
       )}
     </ProtectedRoute>
+  );
+}
+
+export default function CoursePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-teal-50" />}>
+      <CoursePageContent />
+    </Suspense>
   );
 }
